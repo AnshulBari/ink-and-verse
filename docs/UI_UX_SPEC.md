@@ -108,3 +108,80 @@ appear when they first have content.
 - Long-press on any writing row/card: Favorite/Unfavorite, Pin/Unpin,
   Move to collection, Delete (to trash, with undo snackbar).
 - Pull-to-refresh does not exist — data is local and always current.
+
+## Editor
+
+The most important screen. It opens in the writing's own theme (see
+Themes); a brand-new writing uses the app theme until one is assigned.
+
+### Layout
+
+- **Top bar** — back arrow; type label (tappable, opens type picker);
+  save indicator; overflow menu (Reading mode, Theme, Metadata,
+  Favorite, Pin, Export, Delete). The bar fades to near-invisible while
+  typing and returns on scroll-up or tap at the top edge.
+- **Title field** — large literary serif, hint "Title". Optional: an
+  untitled writing is valid and displays as "Untitled" elsewhere.
+- **Subtitle/description** — optional, set from the metadata sheet, shown
+  under the title in muted italic when present.
+- **Body field** — full remaining height, serif body face, generous line
+  height, comfortable side margins. Hint text is type-aware
+  ("Begin the poem…" / "Once upon a time…" is too cute; use
+  "Start writing…"). The body is plain text; what is typed is what is
+  stored, character for character.
+- **Bottom bar** (above the keyboard) — word/character count, undo, redo,
+  and a formatting-lite row that inserts Markdown-lite markers
+  (`**bold**`, `*italic*`, `> quote`, `---`) around the selection rather
+  than applying rich-text spans. Counts update live and stay quiet.
+
+### Autosave and safety
+
+- Edits autosave debounced (~800 ms after typing pauses) and immediately
+  on pause/background. There is no Save button to forget; a manual
+  "Save now" exists in the overflow for reassurance.
+- The save indicator cycles: "Saving…" → "Saved · 21:43". A failed save
+  (e.g. storage full) shows a persistent, plain-language warning and keeps
+  the text in memory — it never silently drops edits.
+- A writing row is created the moment the editor opens for a new piece,
+  so a process kill mid-first-sentence loses at most the debounce window.
+  Completely empty new writings (no title, no body) are cleaned up on
+  exit instead of littering the Library.
+- Undo/redo cover the editing session with a bounded history; they are
+  not a version-history feature (post-v1).
+
+### Metadata sheet
+
+Opened from the top bar / overflow. Fields: type (picker incl. Custom),
+status (Draft/Completed segmented control), collection (single-select
+list + "None" + "New collection"), tags (chip input with suggestions from
+existing tags), subtitle, description, created/modified timestamps
+(read-only), word count (read-only). Changes apply immediately and
+autosave like body edits.
+
+### Type picker
+
+A sheet listing Poem, Short Story, Long Story, Reflection, Essay, Letter,
+and Custom (free-text name). Used both from New Writing and when changing
+an existing writing's type. Changing type never touches title, body, tags,
+collection, or theme.
+
+## Reading mode
+
+A pushed, full-screen, read-only view of one writing.
+
+- Title, subtitle, then body in the reading typography: serif, adjustable
+  size, line spacing, paragraph spacing, and alignment (start/center —
+  center matters for poetry). Margins wider than the editor's.
+- Markdown-lite renders here: `#`/`##` headings, `**strong**`, `*emphasis*`,
+  `> blockquote`, `---` rule. Every other line break renders exactly as
+  stored — a stanza break is a blank line, and single line breaks within
+  a stanza are kept, never reflowed into paragraphs.
+- Controls appear on tap and auto-hide: back, Edit (returns to Editor),
+  typography sheet, reading-theme picker, Favorite, and
+  "Lines I Want to Remember" (long-press a line to save it; see Archive).
+- **Reading theme is temporary.** Picking one re-skins this reading
+  session only; leaving Reading discards it and the writing's saved theme
+  is untouched. The picker labels this clearly ("For this reading only").
+- Reading position is not persisted in v1; reopening starts at the top.
+- Long pieces scroll smoothly; there is no pagination or page-curl
+  skeuomorphism.
