@@ -185,3 +185,93 @@ A pushed, full-screen, read-only view of one writing.
 - Reading position is not persisted in v1; reopening starts at the top.
 - Long pieces scroll smoothly; there is no pagination or page-curl
   skeuomorphism.
+
+## Library
+
+Everything written, findable. Structure, top to bottom:
+
+1. **Top bar** — "Library", Search icon, sort/filter icon, list/grid toggle.
+2. **Category row** — horizontally scrolling chips: All, Poems, Short
+   Stories, Long Stories, Reflections, Essays, Letters, Drafts (status
+   filter), Favorites, Pinned. One chip active at a time; counts on chips
+   where space allows.
+3. **Collections row** — collection cards/chips with counts and a
+   "New collection" affordance. Tapping one filters the list to that
+   shelf and shows its name as the active filter with a clear (×).
+4. **Writing list/grid** — each entry: title (or "Untitled"), opening
+   lines preview (2 lines list / 4 grid), type, modified date, theme
+   swatch dot, tag chips (first two + "+n"), favorite/pin icons when set,
+   Draft badge when status is Draft. Pinned entries group first under a
+   quiet "Pinned" header when no other grouping applies.
+
+- **Sorting** (sheet): Recently modified (default), Recently created,
+  Oldest first, Alphabetical, Word count. Sort choice persists.
+- **Filters** (sheet, combinable): type, collection, theme, tag,
+  status, favorites only. Active filters show as removable chips above
+  the list; "Clear all" resets.
+- **Actions**: tap opens the Editor for drafts and Reading for completed
+  pieces, with Edit one tap away in Reading; this default is a Settings
+  preference. Long-press /
+  swipe: Favorite, Pin, Move to collection, Change theme, Export,
+  Delete (trash + undo snackbar).
+- **Collections CRUD**: create (name, optional description), rename,
+  delete with a confirmation that states writings are kept and un-shelved.
+  Seeded defaults on first run: "Poetry", "Stories", "Reflections" —
+  empty shelves the user can rename or delete like any other.
+- **Empty states**: per-filter ("No poems yet — write the first one"),
+  each with the relevant action (New Writing with that type preset, or
+  Clear filters). Never a blank screen.
+
+## Fragments
+
+A holding place for unfinished thoughts — a line, a metaphor, an idea, a
+title. Deliberately lighter than writings: no title, no type, no status.
+
+- **Capture field** pinned at top ("Catch a line before it goes…"),
+  multiline, Save button; also reachable from Home quick capture.
+- **List** — newest first, each fragment as a card: text, date, tags.
+  Tap to edit in place (sheet); long-press for actions: Edit, Tag,
+  Convert to writing, Delete (undo snackbar).
+- **Convert to writing** — opens the type picker, then creates a writing
+  with the fragment text as its body (first line as a suggested title
+  only if the fragment is a single short line; otherwise untitled),
+  carries tags over, and asks whether to keep or remove the fragment
+  (default: remove, it has become the piece).
+- Fragments are searchable and included in backup/export.
+
+## Archive
+
+One chronological surface with three tabs:
+
+- **Timeline** — writings grouped by month ("December 2026"), newest
+  first, compact rows with created date, type, and theme dot. A one-line
+  monthly summary ("6 pieces · 4,120 words") heads each group.
+- **Calendar** — month grid; days with writings carry a dot (count on
+  long-press). Tapping a day lists that day's pieces below the grid.
+  Month/year stepping plus a "jump to" year picker.
+- **On This Day** — writings created on today's month/day in earlier
+  years, as cards with "1 year ago today" framing. When none exist, a
+  gentle empty state ("Nothing from this day in past years — yet.")
+  rather than hiding the tab.
+- **Filters** apply across tabs: type and theme.
+- **Lines I Want to Remember** — reachable from Archive's top bar (bookmark
+  icon): saved lines, newest first, each linking back to its source
+  writing (tap opens Reading at that piece; the line is highlighted if
+  still present verbatim, otherwise the piece simply opens). Lines can
+  be removed from the list without touching the writing.
+
+## Search
+
+One unified, offline, full-text search (SQLite FTS) over writing titles
+and bodies, tags, collection names, and fragments.
+
+- Opens from Home/Library search icons with the keyboard up and recent
+  searches (stored locally, clearable) shown before typing.
+- Results grouped: Writings, Fragments, Tags, Collections. Writing
+  results show title plus a highlighted snippet around the match;
+  tapping opens the piece. Tag/collection results apply that filter in
+  the Library.
+- Query syntax is plain words (AND by default); no operators to learn.
+  Matching is case- and diacritic-insensitive.
+- Empty state names what was searched and offers New Writing / New
+  Fragment with the query prefilled as title/text.
