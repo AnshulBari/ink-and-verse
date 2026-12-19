@@ -275,3 +275,116 @@ and bodies, tags, collection names, and fragments.
   Matching is case- and diacritic-insensitive.
 - Empty state names what was searched and offers New Writing / New
   Fragment with the query prefilled as title/text.
+
+## Themes
+
+The signature feature: curated literary atmospheres, not light/dark
+toggles. Ten built-ins ship in v1 — Nostalgia, Midnight, Autumn, Solitude,
+Romance, Solstice, Monsoon, Spring, Vintage Paper, Monochrome. A custom
+theme creator is post-v1.
+
+### Three independent levels
+
+1. **App theme** — navigation, Home, Library, Fragments, Archive,
+   Settings. Chosen in Settings / the theme gallery.
+2. **Writing theme** — saved per writing; opening that piece in Editor or
+   Reading applies it to that screen. Assigning or changing it never
+   affects other pieces, and changing the app theme never overwrites it.
+3. **Reading theme** — a temporary override for one reading session;
+   discarded on exit, never saved to the writing.
+
+A writing with no assigned theme follows the app theme. "Follow app
+theme" is an explicit, selectable option in the per-writing picker, not
+just the absence of a choice.
+
+### What a theme defines
+
+Background, surface, primary/secondary text, accent, selection/highlight,
+editor background, card appearance, divider, and typography preferences
+(serif pairing + default size/line-height bias). Every built-in theme is
+contrast-validated: body text ≥ 4.5:1 against its background and editor
+background, large text and accents ≥ 3:1. A theme that fails validation
+does not ship.
+
+### Theme gallery
+
+- Grid of visual cards: name, one-line mood description, palette swatches,
+  and a miniature preview (sample title + two lines set in the theme).
+- Tap a card for a full-screen live preview over sample text with
+  **Apply** / **Reset to default**; the currently applied theme carries a
+  clear selected indicator.
+- The same gallery component serves all three levels, with the header
+  naming the level being chosen ("App theme", "Theme for this writing",
+  "For this reading only") so the scope is never ambiguous.
+- Theme switching animates colors smoothly (~300 ms) and never interrupts
+  typing or scroll position.
+
+## Settings
+
+Grouped list, reached from the Home gear:
+
+- **Appearance** — app theme (opens gallery), follow-system light/dark
+  variant where a theme offers both, reduce-motion toggle.
+- **Editor** — default type for New Writing, editor font size, line
+  spacing, alignment, show word count, open-tap default (Editor vs
+  Reading).
+- **Reading** — reading font size, line/paragraph spacing, alignment,
+  default reading appearance.
+- **Privacy** — app lock on/off (biometric with device-credential
+  fallback), auto-lock timing (immediately / 1 / 5 / 15 minutes after
+  leaving), and a plain statement of the privacy model: everything is
+  on-device, the app has no internet permission, there are no accounts,
+  analytics, or ads.
+- **Data** — Backup (JSON/ZIP to a user-chosen location), Restore
+  (validate first, then explicit Merge vs Replace choice), Export
+  (TXT/Markdown/PDF), Import (TXT/Markdown), Trash (view, restore,
+  delete forever), storage used by the library.
+- **About** — app name, version, "built for one reader-writer" line,
+  open-source licenses.
+
+Backup/restore/export flows use the system file picker; the app itself
+never gains broad storage permission. Restore always validates the file
+and shows what it contains (counts, date) before anything is written,
+and Replace requires typing through a clear confirmation.
+
+## Design language
+
+- Literary, understated, premium. Serif for headings, titles, and body;
+  sans for navigation and metadata. Bundled fonts only (no downloads —
+  the app is offline by construction): a literary serif (Lora or
+  Literata class) and a clean sans (Inter class), chosen and licensed
+  in the design-system milestone.
+- Generous whitespace, subtle borders over heavy shadows, consistent
+  4-pt spacing scale, rounded cards, quiet dividers.
+- Motion is soft and short: screen transitions, theme cross-fades,
+  save-indicator fade, sheet slides. Nothing bounces, nothing blocks
+  typing, and Reduce Motion (system or in-app) disables non-essential
+  animation.
+- The interface complements the writing; chrome recedes in Editor and
+  Reading and returns on demand.
+
+## Accessibility
+
+- All interactive targets ≥ 48 dp; text scales with system font size
+  without clipping in Editor, Reading, and lists.
+- Contrast floors as defined under Themes, verified in tests for every
+  built-in theme.
+- Content descriptions on all icon actions; selected states (theme,
+  category chip, favorite/pin) are announced, not color-only.
+- TalkBack order follows visual order; Editor announces "Saved" politely
+  (not on every keystroke).
+- Color is never the only signal: draft/favorite/pin/theme states all
+  carry icons or labels.
+
+## Error and edge states
+
+- **Storage full / save failure** — persistent banner in Editor, text kept
+  in memory, retry on next edit; never a silent loss.
+- **Corrupt or wrong backup file** — restore stops at validation with a
+  plain explanation; existing data untouched.
+- **Deleted collection/theme in use** — writings un-shelve / fall back to
+  the app theme; nothing is deleted as a side effect.
+- **Trash** — deletes are soft for 30 days with undo; permanent deletion
+  is explicit from Trash. Emptying trash is confirmed.
+- **Very long writings** — editor and reading remain smooth; counts and
+  search indexing are incremental, never whole-library loads.
