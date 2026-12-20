@@ -57,9 +57,29 @@ assigned per piece of writing, and thoughtful archival features.
 
 ## Status
 
-Product definition phase. The full product requirements are in
-[`docs/PRD.md`](docs/PRD.md). A screen-by-screen UI/UX specification comes
-next, before implementation.
+In active incremental development (12-day build, 19–30 December 2026; see
+[`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md)). Requirements are in
+[`docs/PRD.md`](docs/PRD.md) and the screen-by-screen specification in
+[`docs/UI_UX_SPEC.md`](docs/UI_UX_SPEC.md).
+
+Landed so far: Android project foundation (Gradle wrapper, version catalog,
+app module with no `INTERNET` permission, CI build check) and the design
+system — bundled Lora/Inter fonts, the ten literary themes with WCAG
+contrast validation, the theme engine, persisted app theme, and the theme
+gallery with live preview.
+
+## Building
+
+Requires JDK 21 and the Android SDK with platform 37.2 and build-tools
+37.0.0 installed (`sdkmanager "platforms;android-37.2" "build-tools;37.0.0"`).
+
+```bash
+./gradlew :app:testDebugUnitTest   # unit tests
+./gradlew :app:assembleDebug       # debug APK
+```
+
+The debug APK lands in `app/build/outputs/apk/debug/`. The app declares no
+`INTERNET` permission — CI fails the build if one ever appears.
 
 ## Roadmap
 

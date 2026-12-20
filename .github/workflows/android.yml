@@ -1,0 +1,44 @@
+name: Android build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Android SDK platform 37.2
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest
+
+      - name: Assemble debug APK
+        run: ./gradlew :app:assembleDebug
+
+      # The no-internet guarantee is a product promise, not a preference:
+      # fail the build if any dependency or manifest change adds it.
+      - name: Verify no INTERNET permission
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump permissions "$APK"
+          if "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump permissions "$APK" \
+              | grep -q 'android.permission.INTERNET'; then
+            echo "::error::APK declares INTERNET permission; Ink & Verse is offline by construction."
+            exit 1
+          fi
