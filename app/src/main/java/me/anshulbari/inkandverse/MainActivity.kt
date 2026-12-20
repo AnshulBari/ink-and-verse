@@ -4,21 +4,19 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import me.anshulbari.inkandverse.data.ThemePreferences
 import me.anshulbari.inkandverse.ui.theme.InkVerseTheme
 import me.anshulbari.inkandverse.ui.theme.LiteraryThemes
+import me.anshulbari.inkandverse.ui.theme.ThemeGallery
+import me.anshulbari.inkandverse.ui.theme.ThemeLevel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,29 +28,25 @@ class MainActivity : ComponentActivity() {
                 .collectAsState(initial = LiteraryThemes.default)
             InkVerseTheme(theme = appTheme) {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    PlaceholderHome(modifier = Modifier.padding(innerPadding))
+                    // Temporary front page: the design-system milestone
+                    // puts the app-theme gallery here so every theme can
+                    // be previewed and applied on a real device. The
+                    // navigation + Home milestone replaces this with the
+                    // journal front page and moves the gallery behind
+                    // Settings > Appearance.
+                    ThemeGallery(
+                        level = ThemeLevel.APP,
+                        selectedTheme = appTheme,
+                        onApply = { theme ->
+                            lifecycleScope.launch { themePreferences.setAppTheme(theme) }
+                        },
+                        onResetToDefault = {
+                            lifecycleScope.launch { themePreferences.resetAppTheme() }
+                        },
+                        modifier = Modifier.padding(innerPadding),
+                    )
                 }
             }
         }
-    }
-}
-
-/**
- * Temporary front page until the design system and Home milestone land.
- * It exists so the app module is runnable and verifiable from the first
- * foundation commit, not as a design statement.
- */
-@Composable
-private fun PlaceholderHome(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = "Ink & Verse", style = MaterialTheme.typography.headlineLarge)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun PlaceholderHomePreview() {
-    InkVerseTheme {
-        PlaceholderHome()
     }
 }
