@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fountain-pen nib on ink-dark ground: the whole product in one mark.
+  Drawn inside the adaptive-icon safe zone (centre 72dp of 108dp).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FAF6EF"
+        android:pathData="M54,22 C46,34 38,46 36,58 C35,66 40,72 46,74 L54,86 L62,74 C68,72 73,66 72,58 C70,46 62,34 54,22 Z" />
+    <path
+        android:fillColor="#2B2118"
+        android:pathData="M52.6,50 L55.4,50 L54.9,78 L53.1,78 Z" />
+    <path
+        android:fillColor="#2B2118"
+        android:pathData="M54,42 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" />
+</vector>

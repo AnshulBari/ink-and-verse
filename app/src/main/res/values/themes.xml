@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Platform theme only covers the window before Compose draws its first
+      frame. All real theming lives in the Compose design system; the
+      window background here is a warm paper tone so launch never flashes
+      stark white.
+    -->
+    <style name="Theme.InkAndVerse" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
