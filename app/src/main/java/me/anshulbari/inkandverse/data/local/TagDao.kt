@@ -55,6 +55,16 @@ interface TagDao {
     )
     fun observeTagsForFragment(fragmentId: Long): Flow<List<TagEntity>>
 
+    @Query(
+        """
+        SELECT t.* FROM tags t
+        INNER JOIN fragment_tags ft ON ft.tagId = t.id
+        WHERE ft.fragmentId = :fragmentId
+        ORDER BY t.name COLLATE NOCASE ASC
+        """,
+    )
+    suspend fun getTagsForFragment(fragmentId: Long): List<TagEntity>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addToWriting(crossRef: WritingTagCrossRef)
 
