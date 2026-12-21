@@ -6,17 +6,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.LiteraryThemes
-
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "ink_and_verse_preferences",
-)
 
 /**
  * Persisted appearance choices. The app theme lives here; per-writing
@@ -25,7 +20,7 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
  */
 class ThemePreferences(private val dataStore: DataStore<Preferences>) {
 
-    constructor(context: Context) : this(context.applicationContext.dataStore)
+    constructor(context: Context) : this(context.applicationContext.inkVerseDataStore)
 
     /**
      * The chosen app theme. Emits the default until a choice is stored,

@@ -12,7 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import me.anshulbari.inkandverse.data.ThemePreferences
+import me.anshulbari.inkandverse.data.AppContainer
 import me.anshulbari.inkandverse.ui.theme.InkVerseTheme
 import me.anshulbari.inkandverse.ui.theme.LiteraryThemes
 import me.anshulbari.inkandverse.ui.theme.ThemeGallery
@@ -22,7 +22,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val themePreferences = ThemePreferences(this)
+        val container = AppContainer(this)
+        val themePreferences = container.themePreferences
         setContent {
             val appTheme by themePreferences.appTheme
                 .collectAsState(initial = LiteraryThemes.default)
