@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -71,5 +72,21 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.core)
 
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    implementation(libs.kotlinx.coroutines.android)
+    ksp(libs.androidx.room.compiler)
+
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    // Lets DAO tests run the real SQLite engine on the host JVM.
+    testImplementation(libs.androidx.sqlite.bundled)
+    androidTestImplementation(libs.androidx.room.testing)
+    androidTestImplementation(libs.junit)
+}
+
+// Exported Room schemas are committed: migration tests and future
+// migrations are written against them, never against memory.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
