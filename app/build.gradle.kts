@@ -80,13 +80,24 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     // Lets DAO tests run the real SQLite engine on the host JVM.
-    testImplementation(libs.androidx.sqlite.bundled)
+    testImplementation(libs.androidx.sqlite.bundled.jvm)
+    testImplementation(libs.mockito.core)
     androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }
 
 // Exported Room schemas are committed: migration tests and future
 // migrations are written against them, never against memory.
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// MigrationTestHelper reads exported schemas from androidTest assets.
+android {
+    sourceSets {
+        getByName("androidTest") {
+            assets.srcDir("$projectDir/schemas")
+        }
+    }
 }
