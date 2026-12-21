@@ -1,0 +1,160 @@
+package me.anshulbari.inkandverse.data.local
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Embedded
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface TagDao {
+
+    /** Returns -1 when the normalized name already exists. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(tag: TagEntity): Long
+
+    @Delete
+    suspend fun delete(tag: TagEntity)
+
+    @Query("SELECT * FROM tags WHERE normalizedName = :normalizedName")
+    suspend fun getByNormalizedName(normalizedName: String): TagEntity?
+
+    @Query("SELECT * FROM tags ORDER BY name COLLATE NOCASE ASC")
+    fun observeAll(): Flow<List<TagEntity>>
+
+    @Query(
+        """
+        SELECT t.*, COUNT(wt.writingId) AS writingCount
+        FROM tags t
+        LEFT JOIN writing_tags wt ON wt.tagId = t.id
+        GROUP BY t.id
+        ORDER BY t.name COLLATE NOCASE ASC
+        """,
+    )
+    fun observeAllWithCounts(): Flow<List<TagWithCount>>
+
+    @Query(
+        """
+        SELECT t.* FROM tags t
+        INNER JOIN writing_tags wt ON wt.tagId = t.id
+        WHERE wt.writingId = :writingId
+        ORDER BY t.name COLLATE NOCASE ASC
+        """,
+    )
+    fun observeTagsForWriting(writingId: Long): Flow<List<TagEntity>>
+
+    @Query(
+        """
+        SELECT t.* FROM tags t
+        INNER JOIN fragment_tags ft ON ft.tagId = t.id
+        WHERE ft.fragmentId = :fragmentId
+        ORDER BY t.name COLLATE NOCASE ASC
+        """,
+    )
+    fun observeTagsForFragment(fragmentId: Long): Flow<List<TagEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addToWriting(crossRef: WritingTagCrossRef)
+
+    @Query("DELETE FROM writing_tags WHERE writingId = :writingId AND tagId = :tagId")
+    suspend fun removeFromWriting(writingId: Long, tagId: Long)
+
+    @Query("DELETE FROM writing_tags WHERE writingId = :writingId")
+    suspend fun clearWritingTags(writingId: Long)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addToFragment(crossRef: FragmentTagCrossRef)
+
+    @Query("DELETE FROM fragment_tags WHERE fragmentId = :fragmentId AND tagId = :tagId")
+    suspend fun removeFromFragment(fragmentId: Long, tagId: Long)
+
+    @Query("DELETE FROM fragment_tags WHERE fragmentId = :fragmentId")
+    suspend fun clearFragmentTags(fragmentId: Long)
+
+    /** Tags nothing references any more, so suggestions stay honest. */
+    @Query(
+        """
+        DELETE FROM tags
+        WHERE id NOT IN (SELECT tagId FROM writing_tags)
+            AND id NOT IN (SELECT tagId FROM fragment_tags)
+        """,
+    )
+    suspend fun deleteOrphans(): Int
+
+    @Query("SELECT * FROM tags ORDER BY name COLLATE NOCASE ASC")
+    suspend fun getAllForBackup(): List<TagEntity>
+
+    @Query("SELECT * FROM writing_tags")
+    suspend fun getWritingTagsForBackup(): List<WritingTagCrossRef>
+
+    @Query("SELECT * FROM fragment_tags")
+    suspend fun getFragmentTagsForBackup(): List<FragmentTagCrossRef>
+}
+
+data class TagWithCount(
+    @Embedded val tag: TagEntity,
+    val writingCount: Int,
+)
+
+@Dao
+interface FragmentDao {
+
+    @Insert
+    suspend fun insert(fragment: FragmentEntity): Long
+
+    @androidx.room.Update
+    suspend fun update(fragment: FragmentEntity)
+
+    @Delete
+    suspend fun delete(fragment: FragmentEntity)
+
+    @Query("SELECT * FROM fragments WHERE id = :id")
+    suspend fun getById(id: Long): FragmentEntity?
+
+    @Query(
+        "SELECT * FROM fragments WHERE deletedAt IS NULL " +
+            "ORDER BY createdAt DESC",
+    )
+    fun observeAll(): Flow<List<FragmentEntity>>
+
+    @Query("UPDATE fragments SET deletedAt = :deletedAt WHERE id = :id")
+    suspend fun moveToTrash(id: Long, deletedAt: Long)
+
+    @Query("UPDATE fragments SET deletedAt = NULL WHERE id = :id")
+    suspend fun restoreFromTrash(id: Long)
+
+    @Query("DELETE FROM fragments WHERE deletedAt IS NOT NULL AND deletedAt < :cutoff")
+    suspend fun purgeTrashOlderThan(cutoff: Long): Int
+
+    @Query("SELECT COUNT(*) FROM fragments WHERE deletedAt IS NULL")
+    fun observeCount(): Flow<Int>
+
+    @Query("SELECT * FROM fragments ORDER BY createdAt ASC")
+    suspend fun getAllForBackup(): List<FragmentEntity>
+}
+
+@Dao
+interface RememberedLineDao {
+
+    @Insert
+    suspend fun insert(line: RememberedLineEntity): Long
+
+    @Delete
+    suspend fun delete(line: RememberedLineEntity)
+
+    @Query(
+        "SELECT * FROM remembered_lines ORDER BY createdAt DESC",
+    )
+    fun observeAll(): Flow<List<RememberedLineEntity>>
+
+    @Query(
+        "SELECT * FROM remembered_lines WHERE writingId = :writingId " +
+            "ORDER BY createdAt DESC",
+    )
+    fun observeForWriting(writingId: Long): Flow<List<RememberedLineEntity>>
+
+    @Query("SELECT * FROM remembered_lines ORDER BY createdAt ASC")
+    suspend fun getAllForBackup(): List<RememberedLineEntity>
+}
