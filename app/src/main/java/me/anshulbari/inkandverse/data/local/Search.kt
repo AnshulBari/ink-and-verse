@@ -7,18 +7,19 @@ import androidx.room.Fts4
 import androidx.room.FtsOptions
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
+import me.anshulbari.inkandverse.data.TextFolding
 
 /**
  * Full-text index over writing titles and bodies. Content-entity FTS4:
  * Room keeps the index in step with the writings table via triggers, so
  * autosave can never leave search stale. Trashed pieces stay indexed
  * but are filtered out at query time, which makes restore instant.
- * The unicode61 tokenizer folds case and diacritics, as the spec asks.
+ * Diacritic folding is done by the folded shadow column (see
+ * TextFolding), not left to tokenizer differences between SQLite builds.
  */
 @Fts4(
     contentEntity = WritingEntity::class,
     tokenizer = FtsOptions.TOKENIZER_UNICODE61,
-    tokenizerArgs = ["remove_diacritics=1"],
 )
 @Entity(tableName = "writings_fts")
 data class WritingFts(
@@ -26,16 +27,17 @@ data class WritingFts(
     val subtitle: String?,
     val description: String?,
     val body: String,
+    val foldedSearchText: String,
 )
 
 @Fts4(
     contentEntity = FragmentEntity::class,
     tokenizer = FtsOptions.TOKENIZER_UNICODE61,
-    tokenizerArgs = ["remove_diacritics=1"],
 )
 @Entity(tableName = "fragments_fts")
 data class FragmentFts(
     val text: String,
+    val foldedText: String,
 )
 
 data class WritingSearchResult(
@@ -57,7 +59,7 @@ interface SearchDao {
 
     @Query(
         """
-        SELECT w.*, snippet(writings_fts, '$MATCH_START', '$MATCH_END', '…', 3, 24)
+        SELECT w.*, snippet(writings_fts, '$MATCH_START', '$MATCH_END', '…', -1, 24)
             AS snippet
         FROM writings_fts
         INNER JOIN writings w ON w.id = writings_fts.rowid
@@ -70,7 +72,7 @@ interface SearchDao {
 
     @Query(
         """
-        SELECT f.*, snippet(fragments_fts, '$MATCH_START', '$MATCH_END', '…', 0, 24)
+        SELECT f.*, snippet(fragments_fts, '$MATCH_START', '$MATCH_END', '…', -1, 24)
             AS snippet
         FROM fragments_fts
         INNER JOIN fragments f ON f.id = fragments_fts.rowid
@@ -105,13 +107,12 @@ interface SearchDao {
 object FtsQuery {
 
     fun fromUserInput(raw: String): String? {
-        val terms = raw
+        val terms = TextFolding.fold(raw)
             .split(Regex("\\s+"))
-            .map { term -> term.filter { it.isLetterOrDigit() || it == '\'' } }
-            .map { it.trim('\'') }
+            .map { term -> term.filter { it.isLetterOrDigit() } }
             .filter { it.isNotEmpty() }
         if (terms.isEmpty()) return null
-        return terms.joinToString(" ") { term -> "\"$term\"*" }
+        return terms.joinToString(" ") { term -> "$term*" }
     }
 
     /** The folded term for tag/collection LIKE searches. */

@@ -1,6 +1,7 @@
 package me.anshulbari.inkandverse.data
 
-import androidx.room.withTransaction
+import androidx.room.Transactor
+import androidx.room.useWriterConnection
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import me.anshulbari.inkandverse.data.local.FragmentDao
@@ -29,6 +30,7 @@ class FragmentRepository(
             FragmentEntity(
                 uuid = UUID.randomUUID().toString(),
                 text = text,
+                foldedText = TextFolding.fold(text),
                 createdAt = now,
                 updatedAt = now,
             ),
@@ -37,7 +39,13 @@ class FragmentRepository(
 
     suspend fun edit(id: Long, text: String) {
         val existing = fragmentDao.getById(id) ?: return
-        fragmentDao.update(existing.copy(text = text, updatedAt = clock()))
+        fragmentDao.update(
+            existing.copy(
+                text = text,
+                foldedText = TextFolding.fold(text),
+                updatedAt = clock(),
+            ),
+        )
     }
 
     fun observeTags(fragmentId: Long): Flow<List<TagEntity>> =
@@ -62,20 +70,22 @@ class FragmentRepository(
         removeFragment: Boolean = true,
     ): Long? {
         val fragment = fragmentDao.getById(fragmentId) ?: return null
-        return database.withTransaction {
-            val writingId = writingRepository.create(
-                title = suggestedTitle(fragment.text),
-                body = fragment.text,
-                type = type,
-            )
-            val tagNames = database.tagDao()
-                .getTagsForFragment(fragmentId)
-                .map { it.name }
-            if (tagNames.isNotEmpty()) {
-                writingRepository.setTags(writingId, tagNames)
+        return database.useWriterConnection { transactor ->
+            transactor.withTransaction(Transactor.SQLiteTransactionType.DEFERRED) {
+                val writingId = writingRepository.create(
+                    title = suggestedTitle(fragment.text),
+                    body = fragment.text,
+                    type = type,
+                )
+                val tagNames = database.tagDao()
+                    .getTagsForFragment(fragmentId)
+                    .map { it.name }
+                if (tagNames.isNotEmpty()) {
+                    writingRepository.setTags(writingId, tagNames)
+                }
+                if (removeFragment) fragmentDao.delete(fragment)
+                writingId
             }
-            if (removeFragment) fragmentDao.delete(fragment)
-            writingId
         }
     }
 

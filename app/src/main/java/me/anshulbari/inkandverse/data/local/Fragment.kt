@@ -1,5 +1,6 @@
 package me.anshulbari.inkandverse.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -22,6 +23,8 @@ data class FragmentEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val uuid: String,
     val text: String,
+    /** Diacritic-folded [text] for FTS; maintained by the repository. */
+    @ColumnInfo(defaultValue = "") val foldedText: String = "",
     val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long? = null,

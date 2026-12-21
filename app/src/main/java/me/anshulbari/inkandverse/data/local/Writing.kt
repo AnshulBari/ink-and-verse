@@ -78,6 +78,11 @@ data class WritingEntity(
     /** Maintained by the repository on every content change. */
     val wordCount: Int = 0,
     val characterCount: Int = 0,
+    /**
+     * Diacritic-folded title/subtitle/description/body for FTS;
+     * maintained by the repository, never shown.
+     */
+    @ColumnInfo(defaultValue = "") val foldedSearchText: String = "",
     val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long? = null,

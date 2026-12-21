@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "499dfa8ae6e939b053e276be23dc2ad6",
+    "identityHash": "1123358f0bedf04ac6f149ea27009935",
     "entities": [
       {
         "tableName": "writings",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `uuid` TEXT NOT NULL, `title` TEXT NOT NULL, `subtitle` TEXT, `description` TEXT, `body` TEXT NOT NULL DEFAULT '', `type` TEXT NOT NULL, `customTypeName` TEXT, `status` TEXT NOT NULL, `collectionId` INTEGER, `themeId` TEXT, `isFavorite` INTEGER NOT NULL, `isPinned` INTEGER NOT NULL, `wordCount` INTEGER NOT NULL, `characterCount` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, FOREIGN KEY(`collectionId`) REFERENCES `collections`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `uuid` TEXT NOT NULL, `title` TEXT NOT NULL, `subtitle` TEXT, `description` TEXT, `body` TEXT NOT NULL DEFAULT '', `type` TEXT NOT NULL, `customTypeName` TEXT, `status` TEXT NOT NULL, `collectionId` INTEGER, `themeId` TEXT, `isFavorite` INTEGER NOT NULL, `isPinned` INTEGER NOT NULL, `wordCount` INTEGER NOT NULL, `characterCount` INTEGER NOT NULL, `foldedSearchText` TEXT NOT NULL DEFAULT '', `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, FOREIGN KEY(`collectionId`) REFERENCES `collections`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
         "fields": [
           {
             "fieldPath": "id",
@@ -93,6 +93,13 @@
             "columnName": "characterCount",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "foldedSearchText",
+            "columnName": "foldedSearchText",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
           },
           {
             "fieldPath": "createdAt",
@@ -412,7 +419,7 @@
       },
       {
         "tableName": "fragments",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `uuid` TEXT NOT NULL, `text` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `uuid` TEXT NOT NULL, `text` TEXT NOT NULL, `foldedText` TEXT NOT NULL DEFAULT '', `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER)",
         "fields": [
           {
             "fieldPath": "id",
@@ -431,6 +438,13 @@
             "columnName": "text",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "foldedText",
+            "columnName": "foldedText",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
           },
           {
             "fieldPath": "createdAt",
@@ -632,7 +646,7 @@
       },
       {
         "tableName": "writings_fts",
-        "createSql": "CREATE VIRTUAL TABLE IF NOT EXISTS `${TABLE_NAME}` USING FTS4(`title` TEXT NOT NULL, `subtitle` TEXT, `description` TEXT, `body` TEXT NOT NULL, tokenize=unicode61 `remove_diacritics=1`, content=`writings`)",
+        "createSql": "CREATE VIRTUAL TABLE IF NOT EXISTS `${TABLE_NAME}` USING FTS4(`title` TEXT NOT NULL, `subtitle` TEXT, `description` TEXT, `body` TEXT NOT NULL, `foldedSearchText` TEXT NOT NULL, tokenize=unicode61, content=`writings`)",
         "fields": [
           {
             "fieldPath": "title",
@@ -655,39 +669,10 @@
             "columnName": "body",
             "affinity": "TEXT",
             "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": false,
-          "columnNames": []
-        },
-        "ftsVersion": "FTS4",
-        "ftsOptions": {
-          "tokenizer": "unicode61",
-          "tokenizerArgs": [
-            "remove_diacritics=1"
-          ],
-          "contentTable": "writings",
-          "languageIdColumnName": "",
-          "matchInfo": "FTS4",
-          "notIndexedColumns": [],
-          "prefixSizes": [],
-          "preferredOrder": "ASC"
-        },
-        "contentSyncTriggers": [
-          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_writings_fts_BEFORE_UPDATE BEFORE UPDATE ON `writings` BEGIN DELETE FROM `writings_fts` WHERE `docid`=OLD.`rowid`; END",
-          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_writings_fts_BEFORE_DELETE BEFORE DELETE ON `writings` BEGIN DELETE FROM `writings_fts` WHERE `docid`=OLD.`rowid`; END",
-          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_writings_fts_AFTER_UPDATE AFTER UPDATE ON `writings` BEGIN INSERT INTO `writings_fts`(`docid`, `title`, `subtitle`, `description`, `body`) VALUES (NEW.`rowid`, NEW.`title`, NEW.`subtitle`, NEW.`description`, NEW.`body`); END",
-          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_writings_fts_AFTER_INSERT AFTER INSERT ON `writings` BEGIN INSERT INTO `writings_fts`(`docid`, `title`, `subtitle`, `description`, `body`) VALUES (NEW.`rowid`, NEW.`title`, NEW.`subtitle`, NEW.`description`, NEW.`body`); END"
-        ]
-      },
-      {
-        "tableName": "fragments_fts",
-        "createSql": "CREATE VIRTUAL TABLE IF NOT EXISTS `${TABLE_NAME}` USING FTS4(`text` TEXT NOT NULL, tokenize=unicode61 `remove_diacritics=1`, content=`fragments`)",
-        "fields": [
+          },
           {
-            "fieldPath": "text",
-            "columnName": "text",
+            "fieldPath": "foldedSearchText",
+            "columnName": "foldedSearchText",
             "affinity": "TEXT",
             "notNull": true
           }
@@ -699,9 +684,46 @@
         "ftsVersion": "FTS4",
         "ftsOptions": {
           "tokenizer": "unicode61",
-          "tokenizerArgs": [
-            "remove_diacritics=1"
-          ],
+          "tokenizerArgs": [],
+          "contentTable": "writings",
+          "languageIdColumnName": "",
+          "matchInfo": "FTS4",
+          "notIndexedColumns": [],
+          "prefixSizes": [],
+          "preferredOrder": "ASC"
+        },
+        "contentSyncTriggers": [
+          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_writings_fts_BEFORE_UPDATE BEFORE UPDATE ON `writings` BEGIN DELETE FROM `writings_fts` WHERE `docid`=OLD.`rowid`; END",
+          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_writings_fts_BEFORE_DELETE BEFORE DELETE ON `writings` BEGIN DELETE FROM `writings_fts` WHERE `docid`=OLD.`rowid`; END",
+          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_writings_fts_AFTER_UPDATE AFTER UPDATE ON `writings` BEGIN INSERT INTO `writings_fts`(`docid`, `title`, `subtitle`, `description`, `body`, `foldedSearchText`) VALUES (NEW.`rowid`, NEW.`title`, NEW.`subtitle`, NEW.`description`, NEW.`body`, NEW.`foldedSearchText`); END",
+          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_writings_fts_AFTER_INSERT AFTER INSERT ON `writings` BEGIN INSERT INTO `writings_fts`(`docid`, `title`, `subtitle`, `description`, `body`, `foldedSearchText`) VALUES (NEW.`rowid`, NEW.`title`, NEW.`subtitle`, NEW.`description`, NEW.`body`, NEW.`foldedSearchText`); END"
+        ]
+      },
+      {
+        "tableName": "fragments_fts",
+        "createSql": "CREATE VIRTUAL TABLE IF NOT EXISTS `${TABLE_NAME}` USING FTS4(`text` TEXT NOT NULL, `foldedText` TEXT NOT NULL, tokenize=unicode61, content=`fragments`)",
+        "fields": [
+          {
+            "fieldPath": "text",
+            "columnName": "text",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "foldedText",
+            "columnName": "foldedText",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": []
+        },
+        "ftsVersion": "FTS4",
+        "ftsOptions": {
+          "tokenizer": "unicode61",
+          "tokenizerArgs": [],
           "contentTable": "fragments",
           "languageIdColumnName": "",
           "matchInfo": "FTS4",
@@ -712,14 +734,14 @@
         "contentSyncTriggers": [
           "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_fragments_fts_BEFORE_UPDATE BEFORE UPDATE ON `fragments` BEGIN DELETE FROM `fragments_fts` WHERE `docid`=OLD.`rowid`; END",
           "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_fragments_fts_BEFORE_DELETE BEFORE DELETE ON `fragments` BEGIN DELETE FROM `fragments_fts` WHERE `docid`=OLD.`rowid`; END",
-          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_fragments_fts_AFTER_UPDATE AFTER UPDATE ON `fragments` BEGIN INSERT INTO `fragments_fts`(`docid`, `text`) VALUES (NEW.`rowid`, NEW.`text`); END",
-          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_fragments_fts_AFTER_INSERT AFTER INSERT ON `fragments` BEGIN INSERT INTO `fragments_fts`(`docid`, `text`) VALUES (NEW.`rowid`, NEW.`text`); END"
+          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_fragments_fts_AFTER_UPDATE AFTER UPDATE ON `fragments` BEGIN INSERT INTO `fragments_fts`(`docid`, `text`, `foldedText`) VALUES (NEW.`rowid`, NEW.`text`, NEW.`foldedText`); END",
+          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_fragments_fts_AFTER_INSERT AFTER INSERT ON `fragments` BEGIN INSERT INTO `fragments_fts`(`docid`, `text`, `foldedText`) VALUES (NEW.`rowid`, NEW.`text`, NEW.`foldedText`); END"
         ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '499dfa8ae6e939b053e276be23dc2ad6')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1123358f0bedf04ac6f149ea27009935')"
     ]
   }
 }

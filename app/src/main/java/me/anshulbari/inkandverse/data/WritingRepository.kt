@@ -74,6 +74,7 @@ class WritingRepository(
                 themeId = themeId,
                 wordCount = TextCounts.words(body),
                 characterCount = TextCounts.characters(body),
+                foldedSearchText = TextFolding.foldedSearchText(title, body),
                 createdAt = now,
                 updatedAt = now,
             ),
@@ -100,6 +101,9 @@ class WritingRepository(
                 body = body,
                 wordCount = TextCounts.words(body),
                 characterCount = TextCounts.characters(body),
+                foldedSearchText = TextFolding.foldedSearchText(
+                    title, subtitle, description, body,
+                ),
                 updatedAt = clock(),
             ),
         )
