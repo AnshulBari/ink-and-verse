@@ -63,10 +63,14 @@ In active incremental development (12-day build, 19–30 December 2026; see
 [`docs/UI_UX_SPEC.md`](docs/UI_UX_SPEC.md).
 
 Landed so far: Android project foundation (Gradle wrapper, version catalog,
-app module with no `INTERNET` permission, CI build check) and the design
-system — bundled Lora/Inter fonts, the ten literary themes with WCAG
-contrast validation, the theme engine, persisted app theme, and the theme
-gallery with live preview.
+app module with no `INTERNET` permission, CI build check), the design
+system (bundled Lora/Inter fonts, the ten literary themes with WCAG
+contrast validation, the theme engine, persisted app theme, theme gallery
+with live preview), the local data layer (Room entities/DAOs, FTS search
+with diacritic folding, repositories, DataStore preferences, seeded
+collections), and navigation + Home (four bottom-bar destinations,
+time-aware greeting, New Writing type picker, Continue Writing, recent
+and favorite pieces, collections, quick capture to Fragments).
 
 ## Building
 
