@@ -1,6 +1,7 @@
 package me.anshulbari.inkandverse.ui.home
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,6 +22,8 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -70,6 +74,19 @@ fun HomeScreen(
     var showTypePicker by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    fun deleteWithUndo(writing: WritingEntity) {
+        viewModel.moveToTrash(writing)
+        scope.launch {
+            val result = snackbarHostState.showSnackbar(
+                message = "\u201C${writing.displayTitle}\u201D moved to trash.",
+                actionLabel = "Undo",
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                viewModel.restoreFromTrash(writing)
+            }
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -154,6 +171,13 @@ fun HomeScreen(
                     writing = writing,
                     nowMillis = now,
                     onClick = { onOpenWriting(writing.id) },
+                    onToggleFavorite = {
+                        viewModel.setFavorite(writing, !writing.isFavorite)
+                    },
+                    onTogglePinned = {
+                        viewModel.setPinned(writing, !writing.isPinned)
+                    },
+                    onDelete = { deleteWithUndo(writing) },
                 )
             }
         }
@@ -165,6 +189,13 @@ fun HomeScreen(
                     writing = writing,
                     nowMillis = now,
                     onClick = { onOpenWriting(writing.id) },
+                    onToggleFavorite = {
+                        viewModel.setFavorite(writing, !writing.isFavorite)
+                    },
+                    onTogglePinned = {
+                        viewModel.setPinned(writing, !writing.isPinned)
+                    },
+                    onDelete = { deleteWithUndo(writing) },
                 )
             }
         }
@@ -312,18 +343,26 @@ private fun ContinueWritingCard(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun WritingRow(
     writing: WritingEntity,
     nowMillis: Long,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onToggleFavorite: () -> Unit = {},
+    onTogglePinned: () -> Unit = {},
+    onDelete: () -> Unit = {},
 ) {
+    var menuExpanded by remember { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = { menuExpanded = true },
+                )
                 .heightIn(min = Spacing.minTouchTarget)
                 .padding(vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
@@ -372,6 +411,34 @@ internal fun WritingRow(
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+        ) {
+            DropdownMenuItem(
+                text = {
+                    Text(if (writing.isFavorite) "Unfavorite" else "Favorite")
+                },
+                onClick = {
+                    menuExpanded = false
+                    onToggleFavorite()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(if (writing.isPinned) "Unpin" else "Pin") },
+                onClick = {
+                    menuExpanded = false
+                    onTogglePinned()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text("Delete") },
+                onClick = {
+                    menuExpanded = false
+                    onDelete()
+                },
+            )
+        }
     }
 }
 
