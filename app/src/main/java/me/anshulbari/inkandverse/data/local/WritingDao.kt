@@ -85,6 +85,23 @@ interface WritingDao {
     )
     fun observeFavorites(limit: Int): Flow<List<WritingEntity>>
 
+    /** Home's Continue Writing card: the draft touched most recently. */
+    @Query(
+        "SELECT * FROM writings WHERE deletedAt IS NULL AND status = 'DRAFT' " +
+            "ORDER BY updatedAt DESC LIMIT 1",
+    )
+    fun observeMostRecentDraft(): Flow<WritingEntity?>
+
+    /** Pieces begun in [fromInclusive, toExclusive) — Home activity line. */
+    @Query(
+        "SELECT COUNT(*) FROM writings WHERE deletedAt IS NULL " +
+            "AND createdAt >= :fromInclusive AND createdAt < :toExclusive",
+    )
+    fun observeCountCreatedBetween(
+        fromInclusive: Long,
+        toExclusive: Long,
+    ): Flow<Int>
+
     /** Archive timeline: created in [fromInclusive, toExclusive). */
     @Query(
         "SELECT * FROM writings WHERE deletedAt IS NULL " +

@@ -48,6 +48,12 @@ class WritingRepository(
     fun observeFavorites(limit: Int = 10): Flow<List<WritingEntity>> =
         writingDao.observeFavorites(limit)
 
+    fun observeMostRecentDraft(): Flow<WritingEntity?> =
+        writingDao.observeMostRecentDraft()
+
+    fun observeCountCreatedBetween(fromInclusive: Long, toExclusive: Long): Flow<Int> =
+        writingDao.observeCountCreatedBetween(fromInclusive, toExclusive)
+
     fun observeTrash(): Flow<List<WritingEntity>> = writingDao.observeTrash()
 
     fun observeCount(): Flow<Int> = writingDao.observeCount()
