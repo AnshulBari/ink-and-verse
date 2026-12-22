@@ -76,5 +76,17 @@ object HomeFormatting {
         return "$pieces · $words"
     }
 
+
+    /**
+     * Opening lines for list previews: the first non-blank lines,
+     * joined for display. The stored body itself is never altered.
+     */
+    fun openingLines(body: String, maxLines: Int = 2): String =
+        body.lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .take(maxLines)
+            .joinToString(" ")
+
     private fun plural(count: Long): String = if (count == 1L) "" else "s"
 }

@@ -1,20 +1,53 @@
 package me.anshulbari.inkandverse.ui.home
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.viewmodel.compose.viewModel
 import me.anshulbari.inkandverse.data.AppContainer
+import me.anshulbari.inkandverse.data.local.CollectionWithCount
+import me.anshulbari.inkandverse.data.local.WritingEntity
 import me.anshulbari.inkandverse.ui.theme.Spacing
 
 /**
- * The journal front page. This first slice only proves the destination
- * exists inside the navigation shell; greeting, New Writing, Continue
- * Writing, recent/favorites, collections, and quick capture build on
- * top of it within the same milestone.
+ * The journal front page, not a dashboard: greeting, the one prominent
+ * New Writing action, Continue Writing, recent and favorite pieces,
+ * collections, quick capture, and one quiet activity line. Sections
+ * with nothing in them do not render at all.
  */
 @Composable
 fun HomeScreen(
@@ -25,12 +58,317 @@ fun HomeScreen(
     onSearch: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory(container)),
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = Spacing.pageMargin, vertical = Spacing.lg),
+    val state by viewModel.uiState.collectAsState()
+    val now = remember { System.currentTimeMillis() }
+    var showTypePicker by remember { mutableStateOf(false) }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = Spacing.pageMargin,
+            end = Spacing.pageMargin,
+            top = Spacing.lg,
+            bottom = Spacing.xl,
+        ),
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
-        Text("Ink & Verse", style = MaterialTheme.typography.headlineMedium)
+        item {
+            HomeTopBar(onSearch = onSearch, onSettings = onSettings)
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text(
+                    text = HomeFormatting.greeting(now),
+                    style = MaterialTheme.typography.headlineLarge,
+                )
+                Text(
+                    text = HomeFormatting.dateLine(now),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        item {
+            Button(
+                onClick = { showTypePicker = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Spacing.xxxl),
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null)
+                Text(
+                    text = "New Writing",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = Spacing.sm),
+                )
+            }
+        }
+
+        if (state.isEmpty) {
+            item {
+                Text(
+                    text = "Every piece deserves a place — including the " +
+                        "unfinished ones.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        state.continueWriting?.let { draft ->
+            item {
+                ContinueWritingCard(
+                    writing = draft,
+                    nowMillis = now,
+                    onClick = { onOpenWriting(draft.id) },
+                )
+            }
+        }
+
+        if (state.recent.isNotEmpty()) {
+            item {
+                SectionHeader(
+                    title = "Recent",
+                    actionLabel = "See all",
+                    onAction = onSeeAllRecent,
+                )
+            }
+            items(state.recent, key = { "recent-${it.id}" }) { writing ->
+                WritingRow(
+                    writing = writing,
+                    nowMillis = now,
+                    onClick = { onOpenWriting(writing.id) },
+                )
+            }
+        }
+
+        if (state.favorites.isNotEmpty()) {
+            item { SectionHeader(title = "Favorites") }
+            items(state.favorites, key = { "favorite-${it.id}" }) { writing ->
+                WritingRow(
+                    writing = writing,
+                    nowMillis = now,
+                    onClick = { onOpenWriting(writing.id) },
+                )
+            }
+        }
+
+        if (state.collections.isNotEmpty()) {
+            item { SectionHeader(title = "Collections") }
+            item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    items(state.collections, key = { it.collection.id }) { entry ->
+                        CollectionCard(
+                            entry = entry,
+                            onClick = { onOpenCollection(entry.collection.id) },
+                        )
+                    }
+                }
+            }
+        }
+
+        if (!state.isEmpty && !state.isLoading) {
+            item {
+                Text(
+                    text = HomeFormatting.activityLine(
+                        piecesThisMonth = state.piecesThisMonth,
+                        totalWords = state.totalWords,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+
+    if (showTypePicker) {
+        TypePickerSheet(
+            onDismiss = { showTypePicker = false },
+            onPick = { type, customName ->
+                showTypePicker = false
+                viewModel.createWriting(type, customName, onOpenWriting)
+            },
+        )
+    }
+}
+
+@Composable
+private fun HomeTopBar(onSearch: () -> Unit, onSettings: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "Ink & Verse",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(onClick = onSearch) {
+            Icon(Icons.Filled.Search, contentDescription = "Search")
+        }
+        IconButton(onClick = onSettings) {
+            Icon(Icons.Filled.Settings, contentDescription = "Settings")
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(
+    title: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f),
+        )
+        if (actionLabel != null && onAction != null) {
+            TextButton(onClick = onAction) { Text(actionLabel) }
+        }
+    }
+}
+
+@Composable
+private fun ContinueWritingCard(
+    writing: WritingEntity,
+    nowMillis: Long,
+    onClick: () -> Unit,
+) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            Text(
+                text = "CONTINUE WRITING",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = writing.displayTitle,
+                style = MaterialTheme.typography.headlineSmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val preview = HomeFormatting.openingLines(writing.body)
+            if (preview.isNotBlank()) {
+                Text(
+                    text = preview,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                text = "${writing.typeLabel} · " +
+                    HomeFormatting.editedAgo(writing.updatedAt, nowMillis),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun WritingRow(
+    writing: WritingEntity,
+    nowMillis: Long,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .heightIn(min = Spacing.minTouchTarget)
+                .padding(vertical = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
+            ) {
+                Text(
+                    text = writing.displayTitle,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val preview = HomeFormatting.openingLines(writing.body)
+                if (preview.isNotBlank()) {
+                    Text(
+                        text = preview,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    text = "${writing.typeLabel} · " +
+                        HomeFormatting.editedAgo(writing.updatedAt, nowMillis),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (writing.isPinned) {
+                Icon(
+                    Icons.Filled.Star,
+                    contentDescription = "Pinned",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (writing.isFavorite) {
+                Icon(
+                    Icons.Filled.Favorite,
+                    contentDescription = "Favorite",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+@Composable
+private fun CollectionCard(entry: CollectionWithCount, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            Text(
+                text = entry.collection.name,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = "${entry.writingCount} " +
+                    if (entry.writingCount == 1) "piece" else "pieces",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
