@@ -34,6 +34,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import me.anshulbari.inkandverse.data.AppContainer
+import me.anshulbari.inkandverse.ui.editor.EditorScreen
 import me.anshulbari.inkandverse.ui.home.HomeScreen
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.Spacing
@@ -172,7 +173,7 @@ fun InkVerseNavHost(
                 ),
             ) { entry ->
                 val writingId = entry.arguments?.getLong(Routes.ARG_WRITING_ID) ?: 0L
-                EditorPlaceholder(
+                EditorScreen(
                     container = container,
                     writingId = writingId,
                     onBack = { navController.popBackStack() },
@@ -231,7 +232,7 @@ private fun PlaceholderBody(message: String) {
  * Interim destinations. Each shows real local counts so the shell is
  * honest about what exists; the full screens land on their own
  * milestone days (Library Day 7, Fragments Day 8, Archive Day 9,
- * Settings Day 10, Editor Day 5).
+ * Settings Day 10).
  */
 @Composable
 private fun LibraryPlaceholder(container: AppContainer, collectionId: Long?) {
@@ -341,28 +342,5 @@ private fun SettingsPlaceholder(onBack: () -> Unit, onAppearance: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-    }
-}
-
-@Composable
-private fun EditorPlaceholder(
-    container: AppContainer,
-    writingId: Long,
-    onBack: () -> Unit,
-) {
-    val writing by container.writingRepository.observeWriting(writingId)
-        .collectAsState(initial = null)
-    Column(modifier = Modifier.fillMaxSize()) {
-        PushedTopBar(
-            title = writing?.displayTitle ?: "Writing",
-            onBack = onBack,
-        )
-        PlaceholderBody(
-            message = writing?.let {
-                "This ${it.typeLabel.lowercase()} is saved on this device. " +
-                    "The editor — autosave, counts, and metadata — lands " +
-                    "next, and this piece will open right here."
-            } ?: "This piece could not be found.",
-        )
     }
 }
