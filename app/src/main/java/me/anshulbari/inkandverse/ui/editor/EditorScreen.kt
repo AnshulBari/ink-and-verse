@@ -1,6 +1,9 @@
 package me.anshulbari.inkandverse.ui.editor
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +42,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -55,6 +59,7 @@ import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.anshulbari.inkandverse.data.AppContainer
 import me.anshulbari.inkandverse.data.TextAlignment
@@ -89,6 +94,26 @@ fun EditorScreen(
     var showOverflow by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
+    // The top bar fades to near-invisible while typing and returns
+    // after a pause, or on a tap at the top edge (UI/UX spec).
+    var chromeVisible by remember { mutableStateOf(true) }
+    var hasLoaded by remember { mutableStateOf(false) }
+    LaunchedEffect(state.title, state.body.text) {
+        if (state.isLoading) return@LaunchedEffect
+        if (!hasLoaded) {
+            hasLoaded = true
+            return@LaunchedEffect
+        }
+        chromeVisible = false
+        delay(CHROME_IDLE_MS)
+        chromeVisible = true
+    }
+    val chromeAlpha by animateFloatAsState(
+        targetValue = if (chromeVisible) 1f else CHROME_FADED_ALPHA,
+        animationSpec = tween(durationMillis = 300),
+        label = "editor chrome fade",
+    )
+
     fun leave() {
         scope.launch {
             viewModel.onExit()
@@ -111,6 +136,17 @@ fun EditorScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
+            Box(
+                modifier = Modifier
+                    .alpha(chromeAlpha)
+                    .then(
+                        if (chromeVisible) {
+                            Modifier
+                        } else {
+                            Modifier.clickable { chromeVisible = true }
+                        },
+                    ),
+            ) {
             TopAppBar(
                 title = {
                     if (!state.isLoading && !state.notFound) {
@@ -208,6 +244,7 @@ fun EditorScreen(
                     }
                 },
             )
+            }
         },
         bottomBar = {
             if (!state.isLoading && !state.notFound) {
@@ -522,3 +559,9 @@ internal fun countsText(words: Int, characters: Int): String {
         if (characters == 1) "character" else "characters"
     return "$wordPart · $charPart"
 }
+
+/** Top bar opacity while typing; near-invisible, still tappable. */
+private const val CHROME_FADED_ALPHA = 0.15f
+
+/** Idle time after the last keystroke before the top bar returns. */
+private const val CHROME_IDLE_MS = 2_500L
