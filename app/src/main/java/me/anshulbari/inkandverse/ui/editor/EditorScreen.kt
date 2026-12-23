@@ -85,6 +85,7 @@ fun EditorScreen(
     val scope = rememberCoroutineScope()
 
     var showTypePicker by remember { mutableStateOf(false) }
+    var showMetadata by remember { mutableStateOf(false) }
     var showOverflow by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
@@ -157,6 +158,13 @@ fun EditorScreen(
                                 expanded = showOverflow,
                                 onDismissRequest = { showOverflow = false },
                             ) {
+                                DropdownMenuItem(
+                                    text = { Text("Metadata") },
+                                    onClick = {
+                                        showOverflow = false
+                                        showMetadata = true
+                                    },
+                                )
                                 DropdownMenuItem(
                                     text = { Text("Save now") },
                                     onClick = {
@@ -267,6 +275,18 @@ fun EditorScreen(
                 }
             }
         }
+    }
+
+    if (showMetadata) {
+        MetadataSheet(
+            state = state,
+            viewModel = viewModel,
+            onChangeType = {
+                showMetadata = false
+                showTypePicker = true
+            },
+            onDismiss = { showMetadata = false },
+        )
     }
 
     if (showTypePicker) {
