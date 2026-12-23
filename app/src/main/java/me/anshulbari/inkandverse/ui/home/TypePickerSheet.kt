@@ -40,9 +40,14 @@ fun TypePickerSheet(
     onDismiss: () -> Unit,
     onPick: (type: WritingType, customTypeName: String?) -> Unit,
     title: String = "New Writing",
+    selectedType: WritingType? = null,
+    selectedCustomName: String? = null,
+    customConfirmLabel: String = "Begin",
 ) {
-    var customSelected by remember { mutableStateOf(false) }
-    var customName by remember { mutableStateOf("") }
+    var customSelected by remember {
+        mutableStateOf(selectedType == WritingType.CUSTOM)
+    }
+    var customName by remember { mutableStateOf(selectedCustomName ?: "") }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -63,7 +68,7 @@ fun TypePickerSheet(
             namedWritingTypes.forEach { type ->
                 TypeRow(
                     label = type.label,
-                    selected = false,
+                    selected = type == selectedType,
                     onClick = { onPick(type, null) },
                 )
             }
@@ -91,7 +96,7 @@ fun TypePickerSheet(
                         .fillMaxWidth()
                         .padding(top = Spacing.md),
                 ) {
-                    Text("Begin")
+                    Text(customConfirmLabel)
                 }
             }
         }
