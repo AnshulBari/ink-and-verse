@@ -207,6 +207,7 @@ fun EditorScreen(
                     state = state,
                     onUndo = viewModel::undo,
                     onRedo = viewModel::redo,
+                    onFormat = viewModel::applyFormatting,
                 )
             }
         },
@@ -413,9 +414,47 @@ private fun EditorBottomBar(
     state: EditorUiState,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
+    onFormat: (MarkdownAction) -> Unit,
 ) {
     Column(modifier = Modifier.imePadding()) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.pageMargin),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(
+                onClick = { onFormat(MarkdownAction.BOLD) },
+                modifier = Modifier.semantics { contentDescription = "Bold" },
+            ) {
+                Text(
+                    "B",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = LoraFamily,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    ),
+                )
+            }
+            TextButton(
+                onClick = { onFormat(MarkdownAction.ITALIC) },
+                modifier = Modifier.semantics { contentDescription = "Italic" },
+            ) {
+                Text(
+                    "I",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = LoraFamily,
+                        fontStyle = FontStyle.Italic,
+                    ),
+                )
+            }
+            TextButton(onClick = { onFormat(MarkdownAction.QUOTE) }) {
+                Text("> Quote")
+            }
+            TextButton(onClick = { onFormat(MarkdownAction.RULE) }) {
+                Text("— Rule")
+            }
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()

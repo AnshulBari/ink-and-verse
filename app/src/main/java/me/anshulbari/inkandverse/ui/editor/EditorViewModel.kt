@@ -201,6 +201,18 @@ class EditorViewModel(
         autosaver.markDirty()
     }
 
+    /** Insert Markdown-lite markers around the body selection. */
+    fun applyFormatting(action: MarkdownAction) {
+        val body = _uiState.value.body
+        val edit = MarkdownLite.apply(
+            action = action,
+            text = body.text,
+            selectionStart = body.selection.start,
+            selectionEnd = body.selection.end,
+        )
+        applyDiscreteBodyEdit(edit.text, edit.selectionStart, edit.selectionEnd)
+    }
+
     fun undo() {
         val restored = history.undo(snapshot()) ?: return
         applySnapshot(restored)
