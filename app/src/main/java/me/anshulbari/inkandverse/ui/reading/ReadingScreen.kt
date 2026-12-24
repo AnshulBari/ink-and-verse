@@ -57,7 +57,10 @@ import me.anshulbari.inkandverse.ui.theme.InkVerseTheme
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.LocalLiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.LoraFamily
+import me.anshulbari.inkandverse.ui.theme.LiteraryThemes
 import me.anshulbari.inkandverse.ui.theme.Spacing
+import me.anshulbari.inkandverse.ui.theme.ThemeLevel
+import me.anshulbari.inkandverse.ui.theme.ThemePickerSheet
 import me.anshulbari.inkandverse.ui.theme.resolveTheme
 
 /**
@@ -89,7 +92,8 @@ fun ReadingScreen(
 
     var controlsVisible by remember { mutableStateOf(true) }
     var showTypography by remember { mutableStateOf(false) }
-    val sheetOpen = showTypography
+    var showThemePicker by remember { mutableStateOf(false) }
+    val sheetOpen = showTypography || showThemePicker
     LaunchedEffect(controlsVisible, sheetOpen) {
         if (controlsVisible && !sheetOpen) {
             delay(CONTROLS_IDLE_MS)
@@ -143,6 +147,7 @@ fun ReadingScreen(
                         onEdit = onEdit,
                         onToggleFavorite = viewModel::toggleFavorite,
                         onTypography = { showTypography = true },
+                        onTheme = { showThemePicker = true },
                     )
                 }
             }
@@ -158,6 +163,23 @@ fun ReadingScreen(
                 onDismiss = { showTypography = false },
             )
         }
+
+        if (showThemePicker) {
+            ThemePickerSheet(
+                level = ThemeLevel.READING,
+                selectedThemeId = state.temporaryThemeId,
+                appTheme = appTheme,
+                onPick = { themeId ->
+                    showThemePicker = false
+                    if (themeId == null) {
+                        viewModel.clearTemporaryTheme()
+                    } else {
+                        viewModel.setTemporaryTheme(LiteraryThemes.byId(themeId))
+                    }
+                },
+                onDismiss = { showThemePicker = false },
+            )
+        }
     }
 }
 
@@ -168,6 +190,7 @@ private fun ReadingTopBar(
     onEdit: () -> Unit,
     onToggleFavorite: () -> Unit,
     onTypography: () -> Unit,
+    onTheme: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -218,6 +241,12 @@ private fun ReadingTopBar(
                 contentDescription = "Typography"
             },
         ) { Text("Aa") }
+        TextButton(
+            onClick = onTheme,
+            modifier = Modifier.semantics {
+                contentDescription = "Reading theme, for this reading only"
+            },
+        ) { Text("Theme") }
         TextButton(onClick = onEdit) { Text("Edit") }
     }
 }
