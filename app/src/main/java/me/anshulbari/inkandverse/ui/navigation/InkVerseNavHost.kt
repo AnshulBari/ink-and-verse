@@ -36,6 +36,7 @@ import androidx.navigation.navArgument
 import me.anshulbari.inkandverse.data.AppContainer
 import me.anshulbari.inkandverse.ui.editor.EditorScreen
 import me.anshulbari.inkandverse.ui.home.HomeScreen
+import me.anshulbari.inkandverse.ui.reading.ReadingScreen
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.Spacing
 import me.anshulbari.inkandverse.ui.theme.ThemeGallery
@@ -178,6 +179,37 @@ fun InkVerseNavHost(
                     writingId = writingId,
                     appTheme = appTheme,
                     onBack = { navController.popBackStack() },
+                    onOpenReading = {
+                        navController.navigate(Routes.reading(writingId))
+                    },
+                )
+            }
+            composable(
+                route = Routes.READING,
+                arguments = listOf(
+                    navArgument(Routes.ARG_WRITING_ID) { type = NavType.LongType },
+                ),
+            ) { entry ->
+                val writingId = entry.arguments?.getLong(Routes.ARG_WRITING_ID) ?: 0L
+                ReadingScreen(
+                    container = container,
+                    writingId = writingId,
+                    appTheme = appTheme,
+                    onBack = { navController.popBackStack() },
+                    onEdit = {
+                        // Came from the editor: return to it, keeping
+                        // its state. Otherwise open the editor fresh,
+                        // replacing Reading so Back does not loop.
+                        val previous = navController.previousBackStackEntry
+                            ?.destination?.route
+                        if (previous == Routes.EDITOR) {
+                            navController.popBackStack()
+                        } else {
+                            navController.navigate(Routes.editor(writingId)) {
+                                popUpTo(Routes.READING) { inclusive = true }
+                            }
+                        }
+                    },
                 )
             }
         }

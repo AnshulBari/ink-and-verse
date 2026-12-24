@@ -88,6 +88,7 @@ fun EditorScreen(
     writingId: Long,
     appTheme: LiteraryTheme,
     onBack: () -> Unit,
+    onOpenReading: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EditorViewModel = viewModel(
         key = "editor-$writingId",
@@ -107,6 +108,7 @@ fun EditorScreen(
                 state = state,
                 saveState = saveState,
                 onBack = onBack,
+                onOpenReading = onOpenReading,
                 viewModel = viewModel,
             )
         }
@@ -120,6 +122,7 @@ private fun EditorScreenContent(
     state: EditorUiState,
     saveState: SaveState,
     onBack: () -> Unit,
+    onOpenReading: () -> Unit,
     viewModel: EditorViewModel,
 ) {
     val scope = rememberCoroutineScope()
@@ -231,6 +234,18 @@ private fun EditorScreenContent(
                                 expanded = showOverflow,
                                 onDismissRequest = { showOverflow = false },
                             ) {
+                                DropdownMenuItem(
+                                    text = { Text("Reading mode") },
+                                    onClick = {
+                                        showOverflow = false
+                                        // Reading reads the stored
+                                        // piece, so flush first.
+                                        scope.launch {
+                                            viewModel.flushPending()
+                                            onOpenReading()
+                                        }
+                                    },
+                                )
                                 DropdownMenuItem(
                                     text = { Text("Metadata") },
                                     onClick = {

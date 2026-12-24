@@ -310,6 +310,9 @@ class EditorViewModel(
         viewModelScope.launch { autosaver.flush() }
     }
 
+    /** Flush and wait — e.g. before Reading opens over this piece. */
+    suspend fun flushPending() = autosaver.flush()
+
     /** Save immediately on pause/background so a process kill loses nothing. */
     fun flush() {
         viewModelScope.launch { autosaver.flush() }

@@ -17,6 +17,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val THEME_GALLERY = "settings/appearance"
     const val EDITOR = "editor/{writingId}"
+    const val READING = "reading/{writingId}"
 
     const val ARG_COLLECTION_ID = "collectionId"
     const val ARG_WRITING_ID = "writingId"
@@ -30,6 +31,8 @@ object Routes {
         "library?collectionId=${collectionId ?: NO_COLLECTION}"
 
     fun editor(writingId: Long): String = "editor/$writingId"
+
+    fun reading(writingId: Long): String = "reading/$writingId"
 
     /** True when [route] is one of the four bottom-bar destinations. */
     fun isTopLevel(route: String?): Boolean = route in topLevel
