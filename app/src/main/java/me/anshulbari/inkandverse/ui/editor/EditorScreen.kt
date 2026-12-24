@@ -67,6 +67,7 @@ import me.anshulbari.inkandverse.data.TextAlignment
 import me.anshulbari.inkandverse.ui.home.TypePickerSheet
 import me.anshulbari.inkandverse.ui.theme.InkVerseTheme
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
+import me.anshulbari.inkandverse.ui.theme.LiteraryThemes
 import me.anshulbari.inkandverse.ui.theme.LocalLiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.LoraFamily
 import me.anshulbari.inkandverse.ui.theme.ThemeLevel
@@ -254,7 +255,13 @@ private fun EditorScreenContent(
                                     },
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Theme") },
+                                    text = {
+                                        Text(
+                                            "Theme — " + (state.themeId?.let {
+                                                LiteraryThemes.byId(it).name
+                                            } ?: "Follow app theme"),
+                                        )
+                                    },
                                     onClick = {
                                         showOverflow = false
                                         showThemePicker = true

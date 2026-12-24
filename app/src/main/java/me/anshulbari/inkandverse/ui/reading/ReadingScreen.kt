@@ -205,12 +205,21 @@ private fun ReadingTopBar(
                 contentDescription = "Back",
             )
         }
-        Text(
-            text = state.typeLabel,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = state.typeLabel,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (state.hasTemporaryTheme) {
+                Text(
+                    text = "${LiteraryThemes.byId(state.temporaryThemeId).name} · " +
+                        "this reading only",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
         IconButton(
             onClick = onToggleFavorite,
             modifier = Modifier.semantics {
