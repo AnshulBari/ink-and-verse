@@ -88,7 +88,8 @@ fun ReadingScreen(
     )
 
     var controlsVisible by remember { mutableStateOf(true) }
-    var sheetOpen by remember { mutableStateOf(false) }
+    var showTypography by remember { mutableStateOf(false) }
+    val sheetOpen = showTypography
     LaunchedEffect(controlsVisible, sheetOpen) {
         if (controlsVisible && !sheetOpen) {
             delay(CONTROLS_IDLE_MS)
@@ -141,9 +142,21 @@ fun ReadingScreen(
                         onBack = onBack,
                         onEdit = onEdit,
                         onToggleFavorite = viewModel::toggleFavorite,
+                        onTypography = { showTypography = true },
                     )
                 }
             }
+        }
+
+        if (showTypography) {
+            TypographySheet(
+                preferences = state.preferences,
+                onFontSize = viewModel::setFontSize,
+                onLineSpacing = viewModel::setLineSpacing,
+                onParagraphSpacing = viewModel::setParagraphSpacing,
+                onAlignment = viewModel::setAlignment,
+                onDismiss = { showTypography = false },
+            )
         }
     }
 }
@@ -154,6 +167,7 @@ private fun ReadingTopBar(
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onToggleFavorite: () -> Unit,
+    onTypography: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -198,6 +212,12 @@ private fun ReadingTopBar(
                 },
             )
         }
+        TextButton(
+            onClick = onTypography,
+            modifier = Modifier.semantics {
+                contentDescription = "Typography"
+            },
+        ) { Text("Aa") }
         TextButton(onClick = onEdit) { Text("Edit") }
     }
 }
