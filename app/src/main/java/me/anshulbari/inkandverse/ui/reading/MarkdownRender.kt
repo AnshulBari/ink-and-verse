@@ -147,6 +147,21 @@ object MarkdownRender {
                     candidate = text.indexOf('*', candidate + 1)
                 }
                 candidate
+            } else if (marker == "**") {
+                // **bold *and italic*** closes italic then bold: when
+                // the closing pair is really a triple and the inside
+                // holds an unmatched single star, the bold pair is
+                // the last two stars, not the first two.
+                val candidate = text.indexOf("**", contentStart)
+                if (candidate != -1 &&
+                    text.getOrNull(candidate + 2) == '*' &&
+                    text.substring(contentStart, candidate)
+                        .count { it == '*' } % 2 == 1
+                ) {
+                    candidate + 1
+                } else {
+                    candidate
+                }
             } else {
                 text.indexOf(marker, contentStart)
             }

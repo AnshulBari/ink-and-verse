@@ -19,6 +19,7 @@ class RoutesTest {
     @Test
     fun `pushed screens hide the bottom bar`() {
         assertFalse(Routes.isTopLevel(Routes.EDITOR))
+        assertFalse(Routes.isTopLevel(Routes.READING))
         assertFalse(Routes.isTopLevel(Routes.SEARCH))
         assertFalse(Routes.isTopLevel(Routes.SETTINGS))
         assertFalse(Routes.isTopLevel(Routes.THEME_GALLERY))
@@ -28,6 +29,7 @@ class RoutesTest {
     @Test
     fun `route builders carry their arguments`() {
         assertEquals("editor/42", Routes.editor(42))
+        assertEquals("reading/42", Routes.reading(42))
         assertEquals("library?collectionId=7", Routes.library(7))
         assertEquals("library?collectionId=-1", Routes.library())
     }
