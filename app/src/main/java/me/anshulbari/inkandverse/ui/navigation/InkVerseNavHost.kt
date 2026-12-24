@@ -176,6 +176,7 @@ fun InkVerseNavHost(
                 EditorScreen(
                     container = container,
                     writingId = writingId,
+                    appTheme = appTheme,
                     onBack = { navController.popBackStack() },
                 )
             }

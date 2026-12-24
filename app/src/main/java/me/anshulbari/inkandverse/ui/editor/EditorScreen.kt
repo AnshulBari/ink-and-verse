@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -64,20 +65,28 @@ import kotlinx.coroutines.launch
 import me.anshulbari.inkandverse.data.AppContainer
 import me.anshulbari.inkandverse.data.TextAlignment
 import me.anshulbari.inkandverse.ui.home.TypePickerSheet
+import me.anshulbari.inkandverse.ui.theme.InkVerseTheme
+import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
+import me.anshulbari.inkandverse.ui.theme.LocalLiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.LoraFamily
+import me.anshulbari.inkandverse.ui.theme.ThemeLevel
+import me.anshulbari.inkandverse.ui.theme.ThemePickerSheet
+import me.anshulbari.inkandverse.ui.theme.resolveTheme
 import me.anshulbari.inkandverse.ui.theme.Spacing
 
 /**
  * The editor: title, optional subtitle, and the body exactly as typed.
  * Autosave is debounced while writing and flushed on pause and on
  * exit; the save indicator says plainly which of those states the
- * piece is in. Reading mode and per-writing themes arrive next.
+ * piece is in. The editor opens in the writing's own saved theme
+ * (or the app theme when it has none); Reading mode is one tap away
+ * in the overflow menu.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditorScreen(
     container: AppContainer,
     writingId: Long,
+    appTheme: LiteraryTheme,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EditorViewModel = viewModel(
@@ -87,12 +96,39 @@ fun EditorScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val saveState by viewModel.saveState.collectAsState()
+    // Per-writing theme: the piece carries its atmosphere with it.
+    InkVerseTheme(theme = resolveTheme(appTheme, state.themeId)) {
+        Surface(
+            modifier = modifier.fillMaxSize(),
+            color = LocalLiteraryTheme.current.editorBackground,
+        ) {
+            EditorScreenContent(
+                appTheme = appTheme,
+                state = state,
+                saveState = saveState,
+                onBack = onBack,
+                viewModel = viewModel,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditorScreenContent(
+    appTheme: LiteraryTheme,
+    state: EditorUiState,
+    saveState: SaveState,
+    onBack: () -> Unit,
+    viewModel: EditorViewModel,
+) {
     val scope = rememberCoroutineScope()
 
     var showTypePicker by remember { mutableStateOf(false) }
     var showMetadata by remember { mutableStateOf(false) }
     var showOverflow by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showThemePicker by remember { mutableStateOf(false) }
 
     // The top bar fades to near-invisible while typing and returns
     // after a pause, or on a tap at the top edge (UI/UX spec).
@@ -134,7 +170,8 @@ fun EditorScreen(
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
+        containerColor = LocalLiteraryTheme.current.editorBackground,
         topBar = {
             Box(
                 modifier = Modifier
@@ -199,6 +236,13 @@ fun EditorScreen(
                                     onClick = {
                                         showOverflow = false
                                         showMetadata = true
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Theme") },
+                                    onClick = {
+                                        showOverflow = false
+                                        showThemePicker = true
                                     },
                                 )
                                 DropdownMenuItem(
@@ -337,6 +381,19 @@ fun EditorScreen(
                 showTypePicker = false
                 viewModel.setType(type, customName)
             },
+        )
+    }
+
+    if (showThemePicker) {
+        ThemePickerSheet(
+            level = ThemeLevel.WRITING,
+            selectedThemeId = state.themeId,
+            appTheme = appTheme,
+            onPick = { themeId ->
+                showThemePicker = false
+                viewModel.setTheme(themeId)
+            },
+            onDismiss = { showThemePicker = false },
         )
     }
 

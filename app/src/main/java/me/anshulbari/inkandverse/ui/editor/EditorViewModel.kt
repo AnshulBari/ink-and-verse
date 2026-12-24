@@ -38,6 +38,8 @@ data class EditorUiState(
     val customTypeName: String? = null,
     val status: WritingStatus = WritingStatus.DRAFT,
     val collectionId: Long? = null,
+    /** The writing's saved theme; null follows the app theme. */
+    val themeId: String? = null,
     val isFavorite: Boolean = false,
     val isPinned: Boolean = false,
     val createdAt: Long = 0L,
@@ -119,6 +121,7 @@ class EditorViewModel(
                     customTypeName = writing.customTypeName,
                     status = writing.status,
                     collectionId = writing.collectionId,
+                    themeId = writing.themeId,
                     isFavorite = writing.isFavorite,
                     isPinned = writing.isPinned,
                     createdAt = writing.createdAt,
@@ -280,6 +283,12 @@ class EditorViewModel(
     fun setTags(tagNames: List<String>) {
         _uiState.update { it.copy(tags = tagNames) }
         viewModelScope.launch { writingRepository.setTags(writingId, tagNames) }
+    }
+
+    /** Save (or clear, with null) this writing's own theme. */
+    fun setTheme(themeId: String?) {
+        _uiState.update { it.copy(themeId = themeId) }
+        viewModelScope.launch { writingRepository.setTheme(writingId, themeId) }
     }
 
     fun toggleFavorite() {
