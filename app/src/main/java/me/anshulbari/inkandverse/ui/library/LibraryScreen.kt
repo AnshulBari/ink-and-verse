@@ -35,7 +35,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -70,6 +72,7 @@ fun LibraryScreen(
     val message by viewModel.message.collectAsState()
     val now = remember { System.currentTimeMillis() }
     val snackbarHostState = remember { SnackbarHostState() }
+    var showSortFilter by remember { mutableStateOf(false) }
 
     // Arriving from a Home collection card filters to that shelf,
     // even when this tab's state was kept from an earlier visit.
@@ -102,6 +105,8 @@ fun LibraryScreen(
                 .padding(innerPadding),
         ) {
             LibraryTopBar(
+                activeFilterCount = state.filters.activeCount,
+                onSortFilter = { showSortFilter = true },
                 viewMode = state.viewMode,
                 onToggleViewMode = {
                     viewModel.setViewMode(
@@ -167,10 +172,20 @@ fun LibraryScreen(
             }
         }
     }
+
+    if (showSortFilter) {
+        SortFilterSheet(
+            state = state,
+            viewModel = viewModel,
+            onDismiss = { showSortFilter = false },
+        )
+    }
 }
 
 @Composable
 private fun LibraryTopBar(
+    activeFilterCount: Int,
+    onSortFilter: () -> Unit,
     viewMode: LibraryViewMode,
     onToggleViewMode: () -> Unit,
     onSearch: () -> Unit,
@@ -186,6 +201,15 @@ private fun LibraryTopBar(
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.weight(1f),
         )
+        TextButton(onClick = onSortFilter) {
+            Text(
+                if (activeFilterCount == 0) {
+                    "Sort & filter"
+                } else {
+                    "Filter · $activeFilterCount"
+                },
+            )
+        }
         TextButton(onClick = onToggleViewMode) {
             Text(if (viewMode == LibraryViewMode.LIST) "Grid" else "List")
         }
