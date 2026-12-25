@@ -255,3 +255,139 @@ private fun SheetSection(
         content()
     }
 }
+
+/**
+ * Long-press actions for one piece. Export joins this list with the
+ * backup/export milestone; until then it is absent rather than fake.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun WritingActionsSheet(
+    writing: me.anshulbari.inkandverse.data.local.WritingEntity,
+    onToggleFavorite: () -> Unit,
+    onTogglePinned: () -> Unit,
+    onMoveToCollection: () -> Unit,
+    onChangeTheme: () -> Unit,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.pageMargin)
+                .padding(bottom = Spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            Text(
+                text = writing.displayTitle,
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(bottom = Spacing.sm),
+            )
+            ActionRow(
+                if (writing.isFavorite) "Unfavorite" else "Favorite",
+                onToggleFavorite,
+            )
+            ActionRow(
+                if (writing.isPinned) "Unpin" else "Pin to top",
+                onTogglePinned,
+            )
+            ActionRow("Move to collection", onMoveToCollection)
+            ActionRow("Change theme", onChangeTheme)
+            ActionRow("Delete", onDelete)
+        }
+    }
+}
+
+/** Single-select shelf picker; "No shelf" un-shelves the piece. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun MoveToCollectionSheet(
+    writing: me.anshulbari.inkandverse.data.local.WritingEntity,
+    collections: List<me.anshulbari.inkandverse.data.local.CollectionWithCount>,
+    onPick: (Long?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.pageMargin)
+                .padding(bottom = Spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            Text(
+                text = "Move to collection",
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            Text(
+                text = "\u201C${writing.displayTitle}\u201D lives on " +
+                    "one shelf at a time.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = Spacing.md),
+            )
+            ShelfRow(
+                name = "No shelf",
+                detail = "Keep it in the Library, un-shelved",
+                selected = writing.collectionId == null,
+                onClick = { onPick(null) },
+            )
+            collections.forEach { entry ->
+                ShelfRow(
+                    name = entry.collection.name,
+                    detail = "${entry.writingCount} " +
+                        if (entry.writingCount == 1) "piece" else "pieces",
+                    selected = writing.collectionId == entry.collection.id,
+                    onClick = { onPick(entry.collection.id) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActionRow(label: String, onClick: () -> Unit) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.bodyLarge,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Spacing.minTouchTarget)
+            .clickable(onClick = onClick)
+            .padding(vertical = Spacing.md),
+    )
+}
+
+@Composable
+private fun ShelfRow(
+    name: String,
+    detail: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Spacing.minTouchTarget)
+            .clickable(onClick = onClick)
+            .semantics {
+                this.selected = selected
+                contentDescription = "$name. $detail." +
+                    if (selected) " Currently selected." else ""
+            }
+            .padding(vertical = Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onClick)
+        Column(modifier = Modifier.padding(start = Spacing.sm)) {
+            Text(name, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}

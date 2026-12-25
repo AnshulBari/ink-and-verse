@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,10 +38,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
 import me.anshulbari.inkandverse.data.AppContainer
 import me.anshulbari.inkandverse.data.LibraryViewMode
 import me.anshulbari.inkandverse.data.local.CollectionWithCount
@@ -48,6 +51,8 @@ import me.anshulbari.inkandverse.data.local.WritingEntity
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.LiteraryThemes
 import me.anshulbari.inkandverse.ui.theme.Spacing
+import me.anshulbari.inkandverse.ui.theme.ThemeLevel
+import me.anshulbari.inkandverse.ui.theme.ThemePickerSheet
 
 /**
  * Everything written, findable: category chips, collection shelves,
@@ -73,6 +78,10 @@ fun LibraryScreen(
     val now = remember { System.currentTimeMillis() }
     val snackbarHostState = remember { SnackbarHostState() }
     var showSortFilter by remember { mutableStateOf(false) }
+    var actionWriting by remember { mutableStateOf<WritingEntity?>(null) }
+    var moveWriting by remember { mutableStateOf<WritingEntity?>(null) }
+    var themeWriting by remember { mutableStateOf<WritingEntity?>(null) }
+    val scope = rememberCoroutineScope()
 
     // Arriving from a Home collection card filters to that shelf,
     // even when this tab's state was kept from an earlier visit.
@@ -158,7 +167,7 @@ fun LibraryScreen(
                         appTheme = appTheme,
                         nowMillis = now,
                         onOpen = ::open,
-                        onLongClick = {},
+                        onLongClick = { actionWriting = it },
                     )
                 } else {
                     LibraryList(
@@ -166,7 +175,7 @@ fun LibraryScreen(
                         appTheme = appTheme,
                         nowMillis = now,
                         onOpen = ::open,
-                        onLongClick = {},
+                        onLongClick = { actionWriting = it },
                     )
                 }
             }
@@ -178,6 +187,68 @@ fun LibraryScreen(
             state = state,
             viewModel = viewModel,
             onDismiss = { showSortFilter = false },
+        )
+    }
+
+    actionWriting?.let { writing ->
+        WritingActionsSheet(
+            writing = writing,
+            onToggleFavorite = {
+                viewModel.setFavorite(writing, !writing.isFavorite)
+                actionWriting = null
+            },
+            onTogglePinned = {
+                viewModel.setPinned(writing, !writing.isPinned)
+                actionWriting = null
+            },
+            onMoveToCollection = {
+                actionWriting = null
+                moveWriting = writing
+            },
+            onChangeTheme = {
+                actionWriting = null
+                themeWriting = writing
+            },
+            onDelete = {
+                actionWriting = null
+                viewModel.moveToTrash(writing)
+                scope.launch {
+                    val result = snackbarHostState.showSnackbar(
+                        message = "\u201C${writing.displayTitle}\u201D " +
+                            "moved to trash.",
+                        actionLabel = "Undo",
+                    )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        viewModel.restoreFromTrash(writing)
+                    }
+                }
+            },
+            onDismiss = { actionWriting = null },
+        )
+    }
+
+    moveWriting?.let { writing ->
+        MoveToCollectionSheet(
+            writing = writing,
+            collections = state.collections,
+            onPick = { collectionId ->
+                viewModel.moveToCollection(writing, collectionId)
+                moveWriting = null
+            },
+            onDismiss = { moveWriting = null },
+        )
+    }
+
+    themeWriting?.let { writing ->
+        ThemePickerSheet(
+            level = ThemeLevel.WRITING,
+            selectedThemeId = writing.themeId,
+            appTheme = appTheme,
+            onPick = { themeId ->
+                viewModel.setTheme(writing, themeId)
+                themeWriting = null
+            },
+            onDismiss = { themeWriting = null },
         )
     }
 }
