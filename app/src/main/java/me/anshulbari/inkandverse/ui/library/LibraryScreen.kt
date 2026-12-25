@@ -10,7 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -35,8 +40,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import me.anshulbari.inkandverse.data.AppContainer
+import me.anshulbari.inkandverse.data.LibraryViewMode
 import me.anshulbari.inkandverse.data.local.CollectionWithCount
-import me.anshulbari.inkandverse.ui.home.WritingRow
+import me.anshulbari.inkandverse.data.local.WritingEntity
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.LiteraryThemes
 import me.anshulbari.inkandverse.ui.theme.Spacing
@@ -95,7 +101,19 @@ fun LibraryScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            LibraryTopBar(onSearch = onSearch)
+            LibraryTopBar(
+                viewMode = state.viewMode,
+                onToggleViewMode = {
+                    viewModel.setViewMode(
+                        if (state.viewMode == LibraryViewMode.LIST) {
+                            LibraryViewMode.GRID
+                        } else {
+                            LibraryViewMode.LIST
+                        },
+                    )
+                },
+                onSearch = onSearch,
+            )
             CategoryRow(
                 selected = state.category,
                 counts = state.counts,
@@ -129,22 +147,22 @@ fun LibraryScreen(
                             vertical = Spacing.xl,
                         ),
                     )
+                } else if (state.viewMode == LibraryViewMode.GRID) {
+                    LibraryGrid(
+                        state = state,
+                        appTheme = appTheme,
+                        nowMillis = now,
+                        onOpen = ::open,
+                        onLongClick = {},
+                    )
                 } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(
-                            horizontal = Spacing.pageMargin,
-                            vertical = Spacing.md,
-                        ),
-                    ) {
-                        items(state.writings, key = { it.id }) { writing ->
-                            WritingRow(
-                                writing = writing,
-                                nowMillis = now,
-                                onClick = { open(writing.id) },
-                            )
-                        }
-                    }
+                    LibraryList(
+                        state = state,
+                        appTheme = appTheme,
+                        nowMillis = now,
+                        onOpen = ::open,
+                        onLongClick = {},
+                    )
                 }
             }
         }
@@ -152,7 +170,11 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun LibraryTopBar(onSearch: () -> Unit) {
+private fun LibraryTopBar(
+    viewMode: LibraryViewMode,
+    onToggleViewMode: () -> Unit,
+    onSearch: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -164,8 +186,144 @@ private fun LibraryTopBar(onSearch: () -> Unit) {
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.weight(1f),
         )
+        TextButton(onClick = onToggleViewMode) {
+            Text(if (viewMode == LibraryViewMode.LIST) "Grid" else "List")
+        }
         IconButton(onClick = onSearch) {
             Icon(Icons.Filled.Search, contentDescription = "Search")
+        }
+    }
+}
+
+@Composable
+private fun LibraryList(
+    state: LibraryUiState,
+    appTheme: LiteraryTheme,
+    nowMillis: Long,
+    onOpen: (Long) -> Unit,
+    onLongClick: (WritingEntity) -> Unit,
+) {
+    val showHeader = LibraryLogic.showPinnedHeader(
+        state.category,
+        state.writings,
+    )
+    val (pinned, rest) = LibraryLogic.splitPinned(state.writings)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            horizontal = Spacing.pageMargin,
+            vertical = Spacing.md,
+        ),
+    ) {
+        if (showHeader) {
+            item(key = "pinned-header") { LibrarySectionHeader("Pinned") }
+            items(pinned, key = { it.id }) { writing ->
+                LibraryEntry(
+                    writing = writing,
+                    tags = state.tagsByWriting[writing.id].orEmpty(),
+                    appTheme = appTheme,
+                    nowMillis = nowMillis,
+                    grid = false,
+                    onClick = { onOpen(writing.id) },
+                    onLongClick = { onLongClick(writing) },
+                )
+            }
+            item(key = "rest-header") {
+                LibrarySectionHeader("Everything else")
+            }
+            items(rest, key = { it.id }) { writing ->
+                LibraryEntry(
+                    writing = writing,
+                    tags = state.tagsByWriting[writing.id].orEmpty(),
+                    appTheme = appTheme,
+                    nowMillis = nowMillis,
+                    grid = false,
+                    onClick = { onOpen(writing.id) },
+                    onLongClick = { onLongClick(writing) },
+                )
+            }
+        } else {
+            items(state.writings, key = { it.id }) { writing ->
+                LibraryEntry(
+                    writing = writing,
+                    tags = state.tagsByWriting[writing.id].orEmpty(),
+                    appTheme = appTheme,
+                    nowMillis = nowMillis,
+                    grid = false,
+                    onClick = { onOpen(writing.id) },
+                    onLongClick = { onLongClick(writing) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LibraryGrid(
+    state: LibraryUiState,
+    appTheme: LiteraryTheme,
+    nowMillis: Long,
+    onOpen: (Long) -> Unit,
+    onLongClick: (WritingEntity) -> Unit,
+) {
+    val showHeader = LibraryLogic.showPinnedHeader(
+        state.category,
+        state.writings,
+    )
+    val (pinned, rest) = LibraryLogic.splitPinned(state.writings)
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 160.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            horizontal = Spacing.pageMargin,
+            vertical = Spacing.md,
+        ),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        if (showHeader) {
+            item(
+                key = "pinned-header",
+                span = { GridItemSpan(maxLineSpan) },
+            ) { LibrarySectionHeader("Pinned") }
+            gridItems(pinned, key = { it.id }) { writing ->
+                LibraryEntry(
+                    writing = writing,
+                    tags = state.tagsByWriting[writing.id].orEmpty(),
+                    appTheme = appTheme,
+                    nowMillis = nowMillis,
+                    grid = true,
+                    onClick = { onOpen(writing.id) },
+                    onLongClick = { onLongClick(writing) },
+                )
+            }
+            item(
+                key = "rest-header",
+                span = { GridItemSpan(maxLineSpan) },
+            ) { LibrarySectionHeader("Everything else") }
+            gridItems(rest, key = { it.id }) { writing ->
+                LibraryEntry(
+                    writing = writing,
+                    tags = state.tagsByWriting[writing.id].orEmpty(),
+                    appTheme = appTheme,
+                    nowMillis = nowMillis,
+                    grid = true,
+                    onClick = { onOpen(writing.id) },
+                    onLongClick = { onLongClick(writing) },
+                )
+            }
+        } else {
+            gridItems(state.writings, key = { it.id }) { writing ->
+                LibraryEntry(
+                    writing = writing,
+                    tags = state.tagsByWriting[writing.id].orEmpty(),
+                    appTheme = appTheme,
+                    nowMillis = nowMillis,
+                    grid = true,
+                    onClick = { onOpen(writing.id) },
+                    onLongClick = { onLongClick(writing) },
+                )
+            }
         }
     }
 }
