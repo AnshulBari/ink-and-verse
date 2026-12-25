@@ -1,0 +1,326 @@
+package me.anshulbari.inkandverse.ui.library
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
+import me.anshulbari.inkandverse.data.AppContainer
+import me.anshulbari.inkandverse.data.local.CollectionWithCount
+import me.anshulbari.inkandverse.ui.home.WritingRow
+import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
+import me.anshulbari.inkandverse.ui.theme.LiteraryThemes
+import me.anshulbari.inkandverse.ui.theme.Spacing
+
+/**
+ * Everything written, findable: category chips, collection shelves,
+ * combinable filters, sorting, list/grid. Tapping a piece opens the
+ * Editor for drafts and Reading for completed pieces by default
+ * (a Settings preference). See docs/UI_UX_SPEC.md, Library.
+ */
+@Composable
+fun LibraryScreen(
+    container: AppContainer,
+    appTheme: LiteraryTheme,
+    initialCollectionId: Long?,
+    onOpenEditor: (Long) -> Unit,
+    onOpenReading: (Long) -> Unit,
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: LibraryViewModel = viewModel(
+        factory = LibraryViewModel.factory(container, initialCollectionId),
+    ),
+) {
+    val state by viewModel.uiState.collectAsState()
+    val message by viewModel.message.collectAsState()
+    val now = remember { System.currentTimeMillis() }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // Arriving from a Home collection card filters to that shelf,
+    // even when this tab's state was kept from an earlier visit.
+    LaunchedEffect(initialCollectionId) {
+        viewModel.applyCollectionFilter(initialCollectionId)
+    }
+    LaunchedEffect(message) {
+        message?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.consumeMessage()
+        }
+    }
+
+    fun open(writingId: Long) {
+        val writing = state.writings.firstOrNull { it.id == writingId }
+            ?: return
+        when (LibraryLogic.openTarget(writing, state.openTapDefault)) {
+            LibraryLogic.OpenTarget.EDITOR -> onOpenEditor(writingId)
+            LibraryLogic.OpenTarget.READING -> onOpenReading(writingId)
+        }
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            LibraryTopBar(onSearch = onSearch)
+            CategoryRow(
+                selected = state.category,
+                counts = state.counts,
+                onSelect = viewModel::selectCategory,
+            )
+            CollectionsRow(
+                collections = state.collections,
+                activeCollectionId = state.filters.collectionId,
+                onToggle = { id ->
+                    viewModel.setFilterCollection(
+                        if (state.filters.collectionId == id) null else id,
+                    )
+                },
+            )
+            ActiveFilterChips(state = state, viewModel = viewModel)
+            Box(modifier = Modifier.weight(1f)) {
+                if (!state.isLoading && state.writings.isEmpty()) {
+                    val empty = LibraryLogic.emptyState(
+                        category = state.category,
+                        filters = state.filters,
+                        totalPieces = state.totalPieces,
+                        collectionName = state.activeCollection
+                            ?.collection?.name,
+                    )
+                    Text(
+                        text = empty.message,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(
+                            horizontal = Spacing.pageMargin,
+                            vertical = Spacing.xl,
+                        ),
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            horizontal = Spacing.pageMargin,
+                            vertical = Spacing.md,
+                        ),
+                    ) {
+                        items(state.writings, key = { it.id }) { writing ->
+                            WritingRow(
+                                writing = writing,
+                                nowMillis = now,
+                                onClick = { open(writing.id) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LibraryTopBar(onSearch: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.pageMargin, vertical = Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "Library",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(onClick = onSearch) {
+            Icon(Icons.Filled.Search, contentDescription = "Search")
+        }
+    }
+}
+
+@Composable
+private fun CategoryRow(
+    selected: LibraryCategory,
+    counts: Map<LibraryCategory, Int>,
+    onSelect: (LibraryCategory) -> Unit,
+) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = Spacing.pageMargin),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        items(LibraryCategory.entries, key = { it.name }) { category ->
+            val count = counts[category]
+            FilterChip(
+                selected = category == selected,
+                onClick = { onSelect(category) },
+                label = {
+                    Text(
+                        if (count == null) {
+                            category.label
+                        } else {
+                            "${category.label} · $count"
+                        },
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun CollectionsRow(
+    collections: List<CollectionWithCount>,
+    activeCollectionId: Long?,
+    onToggle: (Long) -> Unit,
+) {
+    if (collections.isEmpty()) return
+    LazyRow(
+        contentPadding = PaddingValues(
+            horizontal = Spacing.pageMargin,
+            vertical = Spacing.md,
+        ),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        items(collections, key = { it.collection.id }) { entry ->
+            val active = entry.collection.id == activeCollectionId
+            Card(
+                onClick = { onToggle(entry.collection.id) },
+                colors = CardDefaults.cardColors(
+                    containerColor = if (active) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
+                ),
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
+                    Text(
+                        text = entry.collection.name,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = "${entry.writingCount} " +
+                            if (entry.writingCount == 1) "piece" else "pieces",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Active sheet filters as removable chips above the list, with
+ * "Clear all". The category chip is its own control and is not
+ * repeated here.
+ */
+@Composable
+private fun ActiveFilterChips(
+    state: LibraryUiState,
+    viewModel: LibraryViewModel,
+) {
+    val filters = state.filters
+    if (filters.isEmpty) return
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = Spacing.pageMargin),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        filters.type?.let { type ->
+            item(key = "type") {
+                RemovableChip(type.label) { viewModel.setFilterType(null) }
+            }
+        }
+        filters.status?.let { status ->
+            item(key = "status") {
+                RemovableChip(status.label) { viewModel.setFilterStatus(null) }
+            }
+        }
+        state.activeCollection?.let { entry ->
+            item(key = "collection") {
+                RemovableChip(entry.collection.name) {
+                    viewModel.setFilterCollection(null)
+                }
+            }
+        }
+        filters.themeId?.let { themeId ->
+            item(key = "theme") {
+                RemovableChip(LiteraryThemes.byId(themeId).name) {
+                    viewModel.setFilterTheme(null)
+                }
+            }
+        }
+        filters.tagId?.let { tagId ->
+            val tagName = state.tags.firstOrNull { it.tag.id == tagId }
+                ?.tag?.name
+            if (tagName != null) {
+                item(key = "tag") {
+                    RemovableChip("#$tagName") { viewModel.setFilterTag(null) }
+                }
+            }
+        }
+        if (filters.favoritesOnly) {
+            item(key = "favorites") {
+                RemovableChip("Favorites only") {
+                    viewModel.setFavoritesOnly(false)
+                }
+            }
+        }
+        item(key = "clear") {
+            TextButton(onClick = viewModel::clearFilters) {
+                Text("Clear all")
+            }
+        }
+    }
+}
+
+@Composable
+private fun RemovableChip(label: String, onRemove: () -> Unit) {
+    InputChip(
+        selected = true,
+        onClick = onRemove,
+        label = { Text(label) },
+        trailingIcon = {
+            Icon(
+                Icons.Filled.Close,
+                contentDescription = "Remove $label filter",
+            )
+        },
+    )
+}
