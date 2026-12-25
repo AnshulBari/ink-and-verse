@@ -71,6 +71,9 @@ class TagRepository(
     fun observeTagsForWriting(writingId: Long): Flow<List<TagEntity>> =
         tagDao.observeTagsForWriting(writingId)
 
+    /** All writings' tags at once, grouped by the caller. */
+    fun observeWritingTags() = tagDao.observeWritingTags()
+
     fun observeTagsForFragment(fragmentId: Long): Flow<List<TagEntity>> =
         tagDao.observeTagsForFragment(fragmentId)
 

@@ -45,6 +45,19 @@ interface TagDao {
     )
     fun observeTagsForWriting(writingId: Long): Flow<List<TagEntity>>
 
+    /**
+     * Every writing's tags in one flow, for Library entry chips —
+     * one query instead of one per visible piece.
+     */
+    @Query(
+        """
+        SELECT wt.writingId AS writingId, t.* FROM tags t
+        INNER JOIN writing_tags wt ON wt.tagId = t.id
+        ORDER BY t.name COLLATE NOCASE ASC
+        """,
+    )
+    fun observeWritingTags(): Flow<List<WritingTagRow>>
+
     @Query(
         """
         SELECT t.* FROM tags t
@@ -102,6 +115,12 @@ interface TagDao {
     @Query("SELECT * FROM fragment_tags")
     suspend fun getFragmentTagsForBackup(): List<FragmentTagCrossRef>
 }
+
+/** One tag on one writing, from the Library-wide join. */
+data class WritingTagRow(
+    val writingId: Long,
+    @Embedded val tag: TagEntity,
+)
 
 data class TagWithCount(
     @Embedded val tag: TagEntity,

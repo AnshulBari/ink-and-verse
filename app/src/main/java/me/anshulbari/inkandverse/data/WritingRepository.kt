@@ -27,6 +27,7 @@ class WritingRepository(
         themeId: String? = null,
         tagId: Long? = null,
         favoritesOnly: Boolean = false,
+        pinnedOnly: Boolean = false,
         sort: LibrarySort = LibrarySort.RECENTLY_MODIFIED,
     ): Flow<List<WritingEntity>> = writingDao.observeLibrary(
         type = type,
@@ -35,6 +36,7 @@ class WritingRepository(
         themeId = themeId,
         tagId = tagId,
         favoritesOnly = favoritesOnly,
+        pinnedOnly = pinnedOnly,
         sort = sort,
     )
 

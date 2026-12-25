@@ -53,6 +53,7 @@ interface WritingDao {
             AND (:collectionId IS NULL OR w.collectionId = :collectionId)
             AND (:themeId IS NULL OR w.themeId = :themeId)
             AND (:favoritesOnly = 0 OR w.isFavorite = 1)
+            AND (:pinnedOnly = 0 OR w.isPinned = 1)
             AND (:tagId IS NULL OR wt.tagId IS NOT NULL)
         ORDER BY w.isPinned DESC,
             CASE :sort WHEN 'RECENTLY_MODIFIED' THEN w.updatedAt END DESC,
@@ -70,6 +71,7 @@ interface WritingDao {
         themeId: String? = null,
         tagId: Long? = null,
         favoritesOnly: Boolean = false,
+        pinnedOnly: Boolean = false,
         sort: LibrarySort = LibrarySort.RECENTLY_MODIFIED,
     ): Flow<List<WritingEntity>>
 
