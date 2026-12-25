@@ -36,6 +36,7 @@ import androidx.navigation.navArgument
 import me.anshulbari.inkandverse.data.AppContainer
 import me.anshulbari.inkandverse.ui.editor.EditorScreen
 import me.anshulbari.inkandverse.ui.home.HomeScreen
+import me.anshulbari.inkandverse.ui.library.LibraryScreen
 import me.anshulbari.inkandverse.ui.reading.ReadingScreen
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.Spacing
@@ -131,7 +132,18 @@ fun InkVerseNavHost(
                 val collectionId = entry.arguments
                     ?.getLong(Routes.ARG_COLLECTION_ID)
                     ?.takeIf { it != Routes.NO_COLLECTION }
-                LibraryPlaceholder(container = container, collectionId = collectionId)
+                LibraryScreen(
+                    container = container,
+                    appTheme = appTheme,
+                    initialCollectionId = collectionId,
+                    onOpenEditor = { id ->
+                        navController.navigate(Routes.editor(id))
+                    },
+                    onOpenReading = { id ->
+                        navController.navigate(Routes.reading(id))
+                    },
+                    onSearch = { navController.navigate(Routes.SEARCH) },
+                )
             }
             composable(Routes.FRAGMENTS) {
                 FragmentsPlaceholder(container = container)
@@ -264,41 +276,8 @@ private fun PlaceholderBody(message: String) {
 /**
  * Interim destinations. Each shows real local counts so the shell is
  * honest about what exists; the full screens land on their own
- * milestone days (Library Day 7, Fragments Day 8, Archive Day 9,
- * Settings Day 10).
+ * milestone days (Fragments Day 8, Archive Day 9, Settings Day 10).
  */
-@Composable
-private fun LibraryPlaceholder(container: AppContainer, collectionId: Long?) {
-    val count by container.writingRepository.observeCount()
-        .collectAsState(initial = 0)
-    Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            text = "Library",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(
-                horizontal = Spacing.pageMargin,
-                vertical = Spacing.lg,
-            ),
-        )
-        PlaceholderBody(
-            message = when {
-                collectionId != null ->
-                    "This collection opens here once the Library lands. " +
-                        "Your pieces are already safe on this device."
-                count == 0 ->
-                    "Nothing shelved yet. Your first piece will live here."
-                count == 1 ->
-                    "1 piece is waiting here. The full Library — categories, " +
-                        "collections, sorting, and filters — is on its way."
-                else ->
-                    "$count pieces are waiting here. The full Library — " +
-                        "categories, collections, sorting, and filters — " +
-                        "is on its way."
-            },
-        )
-    }
-}
-
 @Composable
 private fun FragmentsPlaceholder(container: AppContainer) {
     val count by container.fragmentRepository.observeCount()

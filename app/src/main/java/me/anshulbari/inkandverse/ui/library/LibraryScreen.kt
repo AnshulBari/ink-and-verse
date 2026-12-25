@@ -22,7 +22,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -51,6 +53,8 @@ import me.anshulbari.inkandverse.data.AppContainer
 import me.anshulbari.inkandverse.data.LibraryViewMode
 import me.anshulbari.inkandverse.data.local.CollectionWithCount
 import me.anshulbari.inkandverse.data.local.WritingEntity
+import me.anshulbari.inkandverse.data.local.WritingType
+import me.anshulbari.inkandverse.ui.home.TypePickerSheet
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.LiteraryThemes
 import me.anshulbari.inkandverse.ui.theme.Spacing
@@ -85,6 +89,7 @@ fun LibraryScreen(
     var moveWriting by remember { mutableStateOf<WritingEntity?>(null) }
     var themeWriting by remember { mutableStateOf<WritingEntity?>(null) }
     var showCreateCollection by remember { mutableStateOf(false) }
+    var showTypePicker by remember { mutableStateOf(false) }
     var collectionMenu by remember {
         mutableStateOf<CollectionWithCount?>(null)
     }
@@ -167,15 +172,44 @@ fun LibraryScreen(
                         collectionName = state.activeCollection
                             ?.collection?.name,
                     )
-                    Text(
-                        text = empty.message,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Column(
                         modifier = Modifier.padding(
                             horizontal = Spacing.pageMargin,
                             vertical = Spacing.xl,
                         ),
-                    )
+                        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+                    ) {
+                        Text(
+                            text = empty.message,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        when (empty.action) {
+                            LibraryLogic.EmptyAction.NEW_WRITING -> Button(
+                                onClick = {
+                                    val preset = empty.presetType
+                                    if (preset != null) {
+                                        viewModel.createWriting(
+                                            preset,
+                                        ) { id -> onOpenEditor(id) }
+                                    } else {
+                                        showTypePicker = true
+                                    }
+                                },
+                            ) { Text(empty.actionLabel) }
+                            LibraryLogic.EmptyAction.CLEAR_FILTERS -> Button(
+                                onClick = viewModel::clearFilters,
+                            ) { Text(empty.actionLabel) }
+                        }
+                        if (!state.filters.isEmpty &&
+                            empty.action ==
+                            LibraryLogic.EmptyAction.NEW_WRITING
+                        ) {
+                            TextButton(onClick = viewModel::clearFilters) {
+                                Text("Clear filters instead")
+                            }
+                        }
+                    }
                 } else if (state.viewMode == LibraryViewMode.GRID) {
                     LibraryGrid(
                         state = state,
@@ -195,6 +229,18 @@ fun LibraryScreen(
                 }
             }
         }
+    }
+
+    if (showTypePicker) {
+        TypePickerSheet(
+            onDismiss = { showTypePicker = false },
+            onPick = { type: WritingType, customName: String? ->
+                showTypePicker = false
+                viewModel.createWriting(type, customName) { id ->
+                    onOpenEditor(id)
+                }
+            },
+        )
     }
 
     if (showSortFilter) {
