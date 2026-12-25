@@ -174,6 +174,23 @@ class DaoTest {
             .first()
         assertEquals(listOf(old), results.map { it.id })
     }
+
+    @Test
+    fun `pinned-only library filter and writing-tags join`() = runBlocking {
+        val pinned = writings.create(title = "Pinned poem")
+        val other = writings.create(title = "Other poem")
+        writings.setPinned(pinned, true)
+        writings.setTags(pinned, listOf("Rain", "Love"))
+        writings.setTags(other, listOf("Rain"))
+
+        val pinnedOnly = writings.observeLibrary(pinnedOnly = true).first()
+        assertEquals(listOf(pinned), pinnedOnly.map { it.id })
+
+        val rows = tags.observeWritingTags().first()
+        val byWriting = rows.groupBy({ it.writingId }, { it.tag.name })
+        assertEquals(listOf("Love", "Rain"), byWriting[pinned])
+        assertEquals(listOf("Rain"), byWriting[other])
+    }
 }
 
 
