@@ -19,7 +19,13 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -390,4 +396,119 @@ private fun ShelfRow(
             )
         }
     }
+}
+
+/** Long-press actions for one shelf. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun CollectionActionsSheet(
+    entry: me.anshulbari.inkandverse.data.local.CollectionWithCount,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.pageMargin)
+                .padding(bottom = Spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            Text(
+                text = entry.collection.name,
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            Text(
+                text = "${entry.writingCount} " +
+                    if (entry.writingCount == 1) "piece" else "pieces",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = Spacing.sm),
+            )
+            ActionRow("Rename collection", onRename)
+            ActionRow("Delete collection", onDelete)
+        }
+    }
+}
+
+/** Create or rename a shelf: name, optional description. */
+@Composable
+internal fun CollectionEditorDialog(
+    title: String,
+    confirmLabel: String,
+    initialName: String = "",
+    initialDescription: String = "",
+    onConfirm: (name: String, description: String?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var name by remember { mutableStateOf(initialName)
+    }
+    var description by remember { mutableStateOf(initialDescription)
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text("Description (optional)") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(name, description.ifBlank { null }) },
+                enabled = name.isNotBlank(),
+            ) { Text(confirmLabel) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+}
+
+/**
+ * Deleting a shelf never deletes writings — the confirmation says
+ * so plainly, with the count that will be un-shelved.
+ */
+@Composable
+internal fun DeleteCollectionDialog(
+    entry: me.anshulbari.inkandverse.data.local.CollectionWithCount,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val count = entry.writingCount
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete \u201C${entry.collection.name}\u201D?") },
+        text = {
+            Text(
+                when (count) {
+                    0 -> "This shelf is empty. Deleting it removes " +
+                        "only the shelf."
+                    1 -> "The 1 piece on this shelf is kept and " +
+                        "simply un-shelved. Nothing is deleted."
+                    else -> "The $count pieces on this shelf are kept " +
+                        "and simply un-shelved. Nothing is deleted."
+                },
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text("Delete shelf") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Keep it") }
+        },
+    )
 }

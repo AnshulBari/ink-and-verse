@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.library
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
@@ -81,6 +84,16 @@ fun LibraryScreen(
     var actionWriting by remember { mutableStateOf<WritingEntity?>(null) }
     var moveWriting by remember { mutableStateOf<WritingEntity?>(null) }
     var themeWriting by remember { mutableStateOf<WritingEntity?>(null) }
+    var showCreateCollection by remember { mutableStateOf(false) }
+    var collectionMenu by remember {
+        mutableStateOf<CollectionWithCount?>(null)
+    }
+    var renameCollection by remember {
+        mutableStateOf<CollectionWithCount?>(null)
+    }
+    var deleteCollection by remember {
+        mutableStateOf<CollectionWithCount?>(null)
+    }
     val scope = rememberCoroutineScope()
 
     // Arriving from a Home collection card filters to that shelf,
@@ -141,6 +154,8 @@ fun LibraryScreen(
                         if (state.filters.collectionId == id) null else id,
                     )
                 },
+                onLongClick = { collectionMenu = it },
+                onNewCollection = { showCreateCollection = true },
             )
             ActiveFilterChips(state = state, viewModel = viewModel)
             Box(modifier = Modifier.weight(1f)) {
@@ -236,6 +251,64 @@ fun LibraryScreen(
                 moveWriting = null
             },
             onDismiss = { moveWriting = null },
+        )
+    }
+
+    if (showCreateCollection) {
+        CollectionEditorDialog(
+            title = "New collection",
+            confirmLabel = "Create",
+            onConfirm = { name, description ->
+                showCreateCollection = false
+                viewModel.createCollection(name, description) { id ->
+                    viewModel.setFilterCollection(id)
+                }
+            },
+            onDismiss = { showCreateCollection = false },
+        )
+    }
+
+    collectionMenu?.let { entry ->
+        CollectionActionsSheet(
+            entry = entry,
+            onRename = {
+                collectionMenu = null
+                renameCollection = entry
+            },
+            onDelete = {
+                collectionMenu = null
+                deleteCollection = entry
+            },
+            onDismiss = { collectionMenu = null },
+        )
+    }
+
+    renameCollection?.let { entry ->
+        CollectionEditorDialog(
+            title = "Rename collection",
+            confirmLabel = "Save",
+            initialName = entry.collection.name,
+            initialDescription = entry.collection.description.orEmpty(),
+            onConfirm = { name, description ->
+                renameCollection = null
+                viewModel.renameCollection(
+                    entry.collection.id,
+                    name,
+                    description,
+                )
+            },
+            onDismiss = { renameCollection = null },
+        )
+    }
+
+    deleteCollection?.let { entry ->
+        DeleteCollectionDialog(
+            entry = entry,
+            onConfirm = {
+                deleteCollection = null
+                viewModel.deleteCollection(entry.collection.id)
+            },
+            onDismiss = { deleteCollection = null },
         )
     }
 
@@ -452,13 +525,15 @@ private fun CategoryRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CollectionsRow(
     collections: List<CollectionWithCount>,
     activeCollectionId: Long?,
     onToggle: (Long) -> Unit,
+    onLongClick: (CollectionWithCount) -> Unit,
+    onNewCollection: () -> Unit,
 ) {
-    if (collections.isEmpty()) return
     LazyRow(
         contentPadding = PaddingValues(
             horizontal = Spacing.pageMargin,
@@ -469,13 +544,16 @@ private fun CollectionsRow(
         items(collections, key = { it.collection.id }) { entry ->
             val active = entry.collection.id == activeCollectionId
             Card(
-                onClick = { onToggle(entry.collection.id) },
                 colors = CardDefaults.cardColors(
                     containerColor = if (active) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceVariant
                     },
+                ),
+                modifier = Modifier.combinedClickable(
+                    onClick = { onToggle(entry.collection.id) },
+                    onLongClick = { onLongClick(entry) },
                 ),
             ) {
                 Column(
@@ -491,6 +569,31 @@ private fun CollectionsRow(
                             if (entry.writingCount == 1) "piece" else "pieces",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        item(key = "new-collection") {
+            Card(
+                onClick = onNewCollection,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                ),
+            ) {
+                Row(
+                    modifier = Modifier.padding(Spacing.lg),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
+                    Icon(
+                        Icons.Filled.Add,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = "New collection",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
