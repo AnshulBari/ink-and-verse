@@ -35,6 +35,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import me.anshulbari.inkandverse.data.AppContainer
 import me.anshulbari.inkandverse.ui.editor.EditorScreen
+import me.anshulbari.inkandverse.ui.fragments.FragmentsScreen
 import me.anshulbari.inkandverse.ui.home.HomeScreen
 import me.anshulbari.inkandverse.ui.library.LibraryScreen
 import me.anshulbari.inkandverse.ui.reading.ReadingScreen
@@ -53,7 +54,7 @@ private data class TopLevelDestination(
 private val destinations = listOf(
     TopLevelDestination(Routes.HOME, "Home", Icons.Filled.Home),
     TopLevelDestination(Routes.library(), "Library", Icons.AutoMirrored.Filled.List),
-    TopLevelDestination(Routes.FRAGMENTS, "Fragments", Icons.Filled.Create),
+    TopLevelDestination(Routes.fragments(), "Fragments", Icons.Filled.Create),
     TopLevelDestination(Routes.ARCHIVE, "Archive", Icons.Filled.DateRange),
 )
 
@@ -154,8 +155,25 @@ fun InkVerseNavHost(
                     onSearch = { navController.navigate(Routes.SEARCH) },
                 )
             }
-            composable(Routes.FRAGMENTS) {
-                FragmentsPlaceholder(container = container)
+            composable(
+                route = Routes.FRAGMENTS,
+                arguments = listOf(
+                    navArgument(Routes.ARG_FRAGMENT_ID) {
+                        type = NavType.LongType
+                        defaultValue = Routes.NO_FRAGMENT
+                    },
+                ),
+            ) { entry ->
+                val fragmentId = entry.arguments
+                    ?.getLong(Routes.ARG_FRAGMENT_ID)
+                    ?.takeIf { it != Routes.NO_FRAGMENT }
+                FragmentsScreen(
+                    container = container,
+                    initialFragmentId = fragmentId,
+                    onOpenEditor = { id ->
+                        navController.navigate(Routes.editor(id))
+                    },
+                )
             }
             composable(Routes.ARCHIVE) {
                 ArchivePlaceholder(container = container)
@@ -171,8 +189,8 @@ fun InkVerseNavHost(
                     onOpenReading = { id ->
                         navController.navigate(Routes.reading(id))
                     },
-                    onOpenFragment = {
-                        navController.navigateToTab(Routes.FRAGMENTS)
+                    onOpenFragment = { id ->
+                        navController.navigateToTab(Routes.fragments(id))
                     },
                     onOpenTag = { id ->
                         navController.navigateToTab(Routes.library(tagId = id))
@@ -181,7 +199,7 @@ fun InkVerseNavHost(
                         navController.navigateToTab(Routes.library(id))
                     },
                     onOpenFragments = {
-                        navController.navigateToTab(Routes.FRAGMENTS)
+                        navController.navigateToTab(Routes.fragments())
                     },
                 )
             }
@@ -276,14 +294,6 @@ private fun PushedTopBar(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun PushedPlaceholder(title: String, message: String, onBack: () -> Unit) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        PushedTopBar(title = title, onBack = onBack)
-        PlaceholderBody(message = message)
-    }
-}
-
-@Composable
 private fun PlaceholderBody(message: String) {
     Column(
         modifier = Modifier
@@ -302,33 +312,8 @@ private fun PlaceholderBody(message: String) {
 /**
  * Interim destinations. Each shows real local counts so the shell is
  * honest about what exists; the full screens land on their own
- * milestone days (Fragments Day 8, Archive Day 9, Settings Day 10).
+ * milestone days (Archive Day 9, Settings Day 10).
  */
-@Composable
-private fun FragmentsPlaceholder(container: AppContainer) {
-    val count by container.fragmentRepository.observeCount()
-        .collectAsState(initial = 0)
-    Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            text = "Fragments",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(
-                horizontal = Spacing.pageMargin,
-                vertical = Spacing.lg,
-            ),
-        )
-        PlaceholderBody(
-            message = if (count == 0) {
-                "No fragments yet. Catch a line from Home before it goes."
-            } else {
-                "$count fragment${if (count == 1) "" else "s"} caught so far. " +
-                    "The full Fragments screen — editing, tags, and turning " +
-                    "a fragment into a piece — is on its way."
-            },
-        )
-    }
-}
-
 @Composable
 private fun ArchivePlaceholder(container: AppContainer) {
     val count by container.writingRepository.observeCount()
