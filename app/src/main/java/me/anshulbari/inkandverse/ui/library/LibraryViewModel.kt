@@ -61,11 +61,15 @@ class LibraryViewModel(
     tagRepository: TagRepository,
     private val appPreferences: AppPreferences,
     initialCollectionId: Long? = null,
+    initialTagId: Long? = null,
 ) : ViewModel() {
 
     private val category = MutableStateFlow(LibraryCategory.ALL)
     private val filters = MutableStateFlow(
-        LibraryFilters(collectionId = initialCollectionId),
+        LibraryFilters(
+            collectionId = initialCollectionId,
+            tagId = initialTagId,
+        ),
     )
 
     /** One-off message for the snackbar (e.g. duplicate shelf name). */
@@ -128,7 +132,10 @@ class LibraryViewModel(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
         initialValue = LibraryUiState(
-            filters = LibraryFilters(collectionId = initialCollectionId),
+            filters = LibraryFilters(
+                collectionId = initialCollectionId,
+                tagId = initialTagId,
+            ),
         ),
     )
 
@@ -142,6 +149,12 @@ class LibraryViewModel(
     fun applyCollectionFilter(collectionId: Long?) {
         if (collectionId == null) return
         filters.value = filters.value.copy(collectionId = collectionId)
+    }
+
+    /** Search tag results land here; null leaves filters alone. */
+    fun applyTagFilter(tagId: Long?) {
+        if (tagId == null) return
+        filters.value = filters.value.copy(tagId = tagId)
     }
 
     private fun updateFilters(updated: LibraryFilters) {
@@ -297,6 +310,7 @@ class LibraryViewModel(
         fun factory(
             container: AppContainer,
             initialCollectionId: Long? = null,
+            initialTagId: Long? = null,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -309,6 +323,7 @@ class LibraryViewModel(
                     tagRepository = container.tagRepository,
                     appPreferences = container.appPreferences,
                     initialCollectionId = initialCollectionId,
+                    initialTagId = initialTagId,
                 ) as T
             }
         }

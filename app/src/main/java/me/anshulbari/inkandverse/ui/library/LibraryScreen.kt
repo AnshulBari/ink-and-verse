@@ -72,12 +72,17 @@ fun LibraryScreen(
     container: AppContainer,
     appTheme: LiteraryTheme,
     initialCollectionId: Long?,
+    initialTagId: Long? = null,
     onOpenEditor: (Long) -> Unit,
     onOpenReading: (Long) -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LibraryViewModel = viewModel(
-        factory = LibraryViewModel.factory(container, initialCollectionId),
+        factory = LibraryViewModel.factory(
+            container,
+            initialCollectionId,
+            initialTagId,
+        ),
     ),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -105,6 +110,9 @@ fun LibraryScreen(
     // even when this tab's state was kept from an earlier visit.
     LaunchedEffect(initialCollectionId) {
         viewModel.applyCollectionFilter(initialCollectionId)
+    }
+    LaunchedEffect(initialTagId) {
+        viewModel.applyTagFilter(initialTagId)
     }
     LaunchedEffect(message) {
         message?.let {

@@ -9,7 +9,7 @@ package me.anshulbari.inkandverse.ui.navigation
  */
 object Routes {
     const val HOME = "home"
-    const val LIBRARY = "library?collectionId={collectionId}"
+    const val LIBRARY = "library?collectionId={collectionId}&tagId={tagId}"
     const val FRAGMENTS = "fragments"
     const val ARCHIVE = "archive"
 
@@ -20,15 +20,18 @@ object Routes {
     const val READING = "reading/{writingId}"
 
     const val ARG_COLLECTION_ID = "collectionId"
+    const val ARG_TAG_ID = "tagId"
     const val ARG_WRITING_ID = "writingId"
 
-    /** Sentinel for "no collection filter" in the Library route. */
+    /** Sentinels for "no filter" in the Library route. */
     const val NO_COLLECTION = -1L
+    const val NO_TAG = -1L
 
     val topLevel: List<String> = listOf(HOME, LIBRARY, FRAGMENTS, ARCHIVE)
 
-    fun library(collectionId: Long? = null): String =
-        "library?collectionId=${collectionId ?: NO_COLLECTION}"
+    fun library(collectionId: Long? = null, tagId: Long? = null): String =
+        "library?collectionId=${collectionId ?: NO_COLLECTION}" +
+            "&tagId=${tagId ?: NO_TAG}"
 
     fun editor(writingId: Long): String = "editor/$writingId"
 

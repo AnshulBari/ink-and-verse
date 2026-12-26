@@ -38,6 +38,7 @@ import me.anshulbari.inkandverse.ui.editor.EditorScreen
 import me.anshulbari.inkandverse.ui.home.HomeScreen
 import me.anshulbari.inkandverse.ui.library.LibraryScreen
 import me.anshulbari.inkandverse.ui.reading.ReadingScreen
+import me.anshulbari.inkandverse.ui.search.SearchScreen
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.Spacing
 import me.anshulbari.inkandverse.ui.theme.ThemeGallery
@@ -127,15 +128,23 @@ fun InkVerseNavHost(
                         type = NavType.LongType
                         defaultValue = Routes.NO_COLLECTION
                     },
+                    navArgument(Routes.ARG_TAG_ID) {
+                        type = NavType.LongType
+                        defaultValue = Routes.NO_TAG
+                    },
                 ),
             ) { entry ->
                 val collectionId = entry.arguments
                     ?.getLong(Routes.ARG_COLLECTION_ID)
                     ?.takeIf { it != Routes.NO_COLLECTION }
+                val tagId = entry.arguments
+                    ?.getLong(Routes.ARG_TAG_ID)
+                    ?.takeIf { it != Routes.NO_TAG }
                 LibraryScreen(
                     container = container,
                     appTheme = appTheme,
                     initialCollectionId = collectionId,
+                    initialTagId = tagId,
                     onOpenEditor = { id ->
                         navController.navigate(Routes.editor(id))
                     },
@@ -152,11 +161,28 @@ fun InkVerseNavHost(
                 ArchivePlaceholder(container = container)
             }
             composable(Routes.SEARCH) {
-                PushedPlaceholder(
-                    title = "Search",
-                    message = "Search across every piece, tag, collection, " +
-                        "and fragment arrives with the search milestone.",
+                SearchScreen(
+                    container = container,
+                    appTheme = appTheme,
                     onBack = { navController.popBackStack() },
+                    onOpenEditor = { id ->
+                        navController.navigate(Routes.editor(id))
+                    },
+                    onOpenReading = { id ->
+                        navController.navigate(Routes.reading(id))
+                    },
+                    onOpenFragment = {
+                        navController.navigateToTab(Routes.FRAGMENTS)
+                    },
+                    onOpenTag = { id ->
+                        navController.navigateToTab(Routes.library(tagId = id))
+                    },
+                    onOpenCollection = { id ->
+                        navController.navigateToTab(Routes.library(id))
+                    },
+                    onOpenFragments = {
+                        navController.navigateToTab(Routes.FRAGMENTS)
+                    },
                 )
             }
             composable(Routes.SETTINGS) {
