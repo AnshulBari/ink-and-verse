@@ -68,6 +68,16 @@ interface TagDao {
     )
     fun observeTagsForFragment(fragmentId: Long): Flow<List<TagEntity>>
 
+    /** Every fragment's tags in one flow, for Fragments list chips. */
+    @Query(
+        """
+        SELECT ft.fragmentId AS fragmentId, t.* FROM tags t
+        INNER JOIN fragment_tags ft ON ft.tagId = t.id
+        ORDER BY t.name COLLATE NOCASE ASC
+        """,
+    )
+    fun observeFragmentTags(): Flow<List<FragmentTagRow>>
+
     @Query(
         """
         SELECT t.* FROM tags t
@@ -115,6 +125,12 @@ interface TagDao {
     @Query("SELECT * FROM fragment_tags")
     suspend fun getFragmentTagsForBackup(): List<FragmentTagCrossRef>
 }
+
+/** One tag on one fragment, from the Fragments-wide join. */
+data class FragmentTagRow(
+    val fragmentId: Long,
+    @Embedded val tag: TagEntity,
+)
 
 /** One tag on one writing, from the Library-wide join. */
 data class WritingTagRow(

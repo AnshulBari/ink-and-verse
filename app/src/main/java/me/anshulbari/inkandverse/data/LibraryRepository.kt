@@ -77,6 +77,9 @@ class TagRepository(
     fun observeTagsForFragment(fragmentId: Long): Flow<List<TagEntity>> =
         tagDao.observeTagsForFragment(fragmentId)
 
+    /** All fragments' tags at once, grouped by the caller. */
+    fun observeFragmentTags() = tagDao.observeFragmentTags()
+
     /** The id for [rawName], creating the tag if it is new. */
     suspend fun ensureTag(rawName: String): Long? {
         if (!TagNames.isUsable(rawName)) return null

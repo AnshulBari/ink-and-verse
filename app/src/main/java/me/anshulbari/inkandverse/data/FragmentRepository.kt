@@ -67,6 +67,7 @@ class FragmentRepository(
     suspend fun convertToWriting(
         fragmentId: Long,
         type: WritingType,
+        customTypeName: String? = null,
         removeFragment: Boolean = true,
     ): Long? {
         val fragment = fragmentDao.getById(fragmentId) ?: return null
@@ -76,6 +77,7 @@ class FragmentRepository(
                     title = suggestedTitle(fragment.text),
                     body = fragment.text,
                     type = type,
+                    customTypeName = customTypeName?.trim()?.ifBlank { null },
                 )
                 val tagNames = database.tagDao()
                     .getTagsForFragment(fragmentId)
