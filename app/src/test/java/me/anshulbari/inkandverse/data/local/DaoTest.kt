@@ -157,6 +157,49 @@ class DaoTest {
     }
 
     @Test
+    fun `fragment tags join and custom-type conversion keeping fragment`() =
+        runBlocking {
+            val first = fragments.capture("a ghazal opening")!!
+            val second = fragments.capture("rain on tin roofs")!!
+            fragments.setTags(first, listOf("Rain", "Hope"))
+            fragments.setTags(second, listOf("Rain"))
+
+            val rows = tags.observeFragmentTags().first()
+            assertEquals(
+                listOf("Hope", "Rain"),
+                rows.filter { it.fragmentId == first }
+                    .map { it.tag.name }.sorted(),
+            )
+            assertEquals(
+                listOf("Rain"),
+                rows.filter { it.fragmentId == second }.map { it.tag.name },
+            )
+
+            val writingId = fragments.convertToWriting(
+                fragmentId = first,
+                type = WritingType.CUSTOM,
+                customTypeName = "Ghazal",
+                removeFragment = false,
+            )!!
+            val writing = writings.getWriting(writingId)!!
+            assertEquals("Ghazal", writing.typeLabel)
+            assertEquals(
+                listOf("Hope", "Rain"),
+                writings.observeTags(writingId).first()
+                    .map { it.name }.sorted(),
+            )
+            // Kept, as chosen: both fragments are still there.
+            assertEquals(2, fragments.observeFragments().first().size)
+
+            // Search reaches fragments too, not only pieces.
+            val found = search.search("tin roofs").first()
+            assertEquals(
+                listOf(second),
+                found.fragments.map { it.fragment.id },
+            )
+        }
+
+    @Test
     fun `on this day returns earlier years only`() = runBlocking {
         // 2023-12-21 and 2026-12-21 (UTC noon keeps local dates stable
         // in most zones; the query itself is local-time based).

@@ -30,7 +30,19 @@ class RoutesTest {
     fun `route builders carry their arguments`() {
         assertEquals("editor/42", Routes.editor(42))
         assertEquals("reading/42", Routes.reading(42))
-        assertEquals("library?collectionId=7", Routes.library(7))
-        assertEquals("library?collectionId=-1", Routes.library())
+        assertEquals(
+            "library?collectionId=7&tagId=-1",
+            Routes.library(7),
+        )
+        assertEquals(
+            "library?collectionId=-1&tagId=3",
+            Routes.library(tagId = 3),
+        )
+        assertEquals(
+            "library?collectionId=-1&tagId=-1",
+            Routes.library(),
+        )
+        assertEquals("fragments?fragmentId=9", Routes.fragments(9))
+        assertEquals("fragments?fragmentId=-1", Routes.fragments())
     }
 }
