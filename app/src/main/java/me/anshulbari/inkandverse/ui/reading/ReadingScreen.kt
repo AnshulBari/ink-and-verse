@@ -53,6 +53,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import me.anshulbari.inkandverse.data.AppContainer
 import me.anshulbari.inkandverse.data.TextAlignment
+import me.anshulbari.inkandverse.ui.archive.RememberLineSheet
 import me.anshulbari.inkandverse.ui.theme.InkVerseTheme
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.LocalLiteraryTheme
@@ -93,7 +94,8 @@ fun ReadingScreen(
     var controlsVisible by remember { mutableStateOf(true) }
     var showTypography by remember { mutableStateOf(false) }
     var showThemePicker by remember { mutableStateOf(false) }
-    val sheetOpen = showTypography || showThemePicker
+    var showRememberLine by remember { mutableStateOf(false) }
+    val sheetOpen = showTypography || showThemePicker || showRememberLine
     LaunchedEffect(controlsVisible, sheetOpen) {
         if (controlsVisible && !sheetOpen) {
             delay(CONTROLS_IDLE_MS)
@@ -148,6 +150,7 @@ fun ReadingScreen(
                         onToggleFavorite = viewModel::toggleFavorite,
                         onTypography = { showTypography = true },
                         onTheme = { showThemePicker = true },
+                        onRememberLine = { showRememberLine = true },
                     )
                 }
             }
@@ -161,6 +164,15 @@ fun ReadingScreen(
                 onParagraphSpacing = viewModel::setParagraphSpacing,
                 onAlignment = viewModel::setAlignment,
                 onDismiss = { showTypography = false },
+            )
+        }
+
+        if (showRememberLine) {
+            RememberLineSheet(
+                body = state.body,
+                savedLines = state.rememberedLines,
+                onRemember = viewModel::rememberLine,
+                onDismiss = { showRememberLine = false },
             )
         }
 
@@ -191,6 +203,7 @@ private fun ReadingTopBar(
     onToggleFavorite: () -> Unit,
     onTypography: () -> Unit,
     onTheme: () -> Unit,
+    onRememberLine: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -244,6 +257,13 @@ private fun ReadingTopBar(
                 },
             )
         }
+        TextButton(
+            onClick = onRememberLine,
+            modifier = Modifier.semantics {
+                contentDescription =
+                    "Remember a line from this piece"
+            },
+        ) { Text("Lines") }
         TextButton(
             onClick = onTypography,
             modifier = Modifier.semantics {

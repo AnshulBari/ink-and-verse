@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.anshulbari.inkandverse.data.AppContainer
 import me.anshulbari.inkandverse.data.AppPreferences
+import me.anshulbari.inkandverse.data.RememberedLineRepository
 import me.anshulbari.inkandverse.data.ReadingPreferences
 import me.anshulbari.inkandverse.data.TextAlignment
 import me.anshulbari.inkandverse.data.WritingRepository
@@ -34,6 +35,8 @@ data class ReadingUiState(
     /** For this reading only; null means no temporary override. */
     val temporaryThemeId: String? = null,
     val preferences: ReadingPreferences = ReadingPreferences(),
+    /** Lines of this piece already in Lines I Want to Remember. */
+    val rememberedLines: Set<String> = emptySet(),
 ) {
     val displayTitle: String get() = title.ifBlank { "Untitled" }
     val hasTemporaryTheme: Boolean get() = temporaryThemeId != null
@@ -43,6 +46,7 @@ class ReadingViewModel(
     private val writingId: Long,
     private val writingRepository: WritingRepository,
     private val appPreferences: AppPreferences,
+    private val rememberedLineRepository: RememberedLineRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReadingUiState())
@@ -70,6 +74,17 @@ class ReadingViewModel(
             }
         }
         viewModelScope.launch {
+            rememberedLineRepository.observeLinesForWriting(writingId)
+                .collect { lines ->
+                    _uiState.update {
+                        it.copy(
+                            rememberedLines =
+                                lines.map { line -> line.lineText }.toSet(),
+                        )
+                    }
+                }
+        }
+        viewModelScope.launch {
             appPreferences.reading.collect { prefs ->
                 _uiState.update { it.copy(preferences = prefs) }
             }
@@ -84,6 +99,13 @@ class ReadingViewModel(
     /** Back to the writing's saved theme (or the app theme). */
     fun clearTemporaryTheme() {
         _uiState.update { it.copy(temporaryThemeId = null) }
+    }
+
+    /** Keep a line of this piece in Lines I Want to Remember. */
+    fun rememberLine(line: String) {
+        viewModelScope.launch {
+            rememberedLineRepository.remember(writingId, line)
+        }
     }
 
     fun toggleFavorite() {
@@ -125,6 +147,8 @@ class ReadingViewModel(
                     writingId = writingId,
                     writingRepository = container.writingRepository,
                     appPreferences = container.appPreferences,
+                    rememberedLineRepository =
+                        container.rememberedLineRepository,
                 ) as T
             }
         }
