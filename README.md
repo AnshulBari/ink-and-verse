@@ -68,9 +68,15 @@ system (bundled Lora/Inter fonts, the ten literary themes with WCAG
 contrast validation, the theme engine, persisted app theme, theme gallery
 with live preview), the local data layer (Room entities/DAOs, FTS search
 with diacritic folding, repositories, DataStore preferences, seeded
-collections), and navigation + Home (four bottom-bar destinations,
+collections), navigation + Home (four bottom-bar destinations,
 time-aware greeting, New Writing type picker, Continue Writing, recent
-and favorite pieces, collections, quick capture to Fragments).
+and favorite pieces, collections, quick capture to Fragments), the
+editor (autosave, undo/redo, counts, metadata), reading mode with
+typography controls and per-writing themes, the Library (categories,
+collections, sorting, combinable filters, list/grid), unified FTS
+search, Fragments (capture, tags, convert to writing), and the Archive
+(timeline by month, calendar browsing, *On This Day*, type/theme
+filters, and *Lines I Want to Remember* saved from Reading).
 
 ## Building
 
