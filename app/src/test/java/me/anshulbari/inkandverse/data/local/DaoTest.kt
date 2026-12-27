@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import me.anshulbari.inkandverse.data.CollectionRepository
 import me.anshulbari.inkandverse.data.FragmentRepository
+import me.anshulbari.inkandverse.data.RememberedLineRepository
 import me.anshulbari.inkandverse.data.SearchRepository
 import me.anshulbari.inkandverse.data.TagRepository
 import me.anshulbari.inkandverse.data.WritingRepository
@@ -234,6 +235,42 @@ class DaoTest {
         assertEquals(listOf("Love", "Rain"), byWriting[pinned])
         assertEquals(listOf("Rain"), byWriting[other])
     }
+    @Test
+    fun `archive is newest first and remembered lines name their source`() =
+        runBlocking {
+            val lines = RememberedLineRepository(db.rememberedLineDao(), clock)
+            val older = writings.create(title = "Older", body = "keep this line")
+            now += 86_400_000
+            val newer = writings.create(title = "Newer", body = "and this one")
+            val trashed = writings.create(title = "Trashed", body = "gone")
+            writings.moveToTrash(trashed)
+
+            assertEquals(
+                listOf(newer, older),
+                writings.observeArchive().first().map { it.id },
+            )
+
+            val savedId = lines.remember(older, "keep this line")
+            // Remembering the same line again keeps the first copy.
+            assertEquals(savedId, lines.remember(older, " keep this line "))
+            lines.remember(newer, "and this one")
+
+            val saved = lines.observeLinesWithSource().first()
+            assertEquals(2, saved.size)
+            assertEquals("Newer", saved[0].sourceDisplayTitle)
+            assertEquals("Older", saved[1].sourceDisplayTitle)
+
+            // Trashing the source hides its lines; restoring returns them.
+            writings.moveToTrash(older)
+            assertEquals(
+                listOf("Newer"),
+                lines.observeLinesWithSource().first()
+                    .map { it.sourceDisplayTitle },
+            )
+            writings.restoreFromTrash(older)
+            assertEquals(2, lines.observeLinesWithSource().first().size)
+        }
+
 }
 
 
