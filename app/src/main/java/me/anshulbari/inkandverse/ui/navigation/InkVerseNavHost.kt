@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -34,6 +33,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import me.anshulbari.inkandverse.data.AppContainer
+import me.anshulbari.inkandverse.ui.archive.ArchiveScreen
 import me.anshulbari.inkandverse.ui.editor.EditorScreen
 import me.anshulbari.inkandverse.ui.fragments.FragmentsScreen
 import me.anshulbari.inkandverse.ui.home.HomeScreen
@@ -176,7 +176,16 @@ fun InkVerseNavHost(
                 )
             }
             composable(Routes.ARCHIVE) {
-                ArchivePlaceholder(container = container)
+                ArchiveScreen(
+                    container = container,
+                    appTheme = appTheme,
+                    onOpenEditor = { id ->
+                        navController.navigate(Routes.editor(id))
+                    },
+                    onOpenReading = { id ->
+                        navController.navigate(Routes.reading(id))
+                    },
+                )
             }
             composable(Routes.SEARCH) {
                 SearchScreen(
@@ -293,53 +302,10 @@ private fun PushedTopBar(title: String, onBack: () -> Unit) {
     )
 }
 
-@Composable
-private fun PlaceholderBody(message: String) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = Spacing.pageMargin, vertical = Spacing.xl),
-        verticalArrangement = Arrangement.spacedBy(Spacing.md),
-    ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
 /**
- * Interim destinations. Each shows real local counts so the shell is
- * honest about what exists; the full screens land on their own
- * milestone days (Archive Day 9, Settings Day 10).
+ * Interim destination: Settings lands on its own milestone day
+ * (Day 10); until then it says plainly what exists.
  */
-@Composable
-private fun ArchivePlaceholder(container: AppContainer) {
-    val count by container.writingRepository.observeCount()
-        .collectAsState(initial = 0)
-    Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            text = "Archive",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(
-                horizontal = Spacing.pageMargin,
-                vertical = Spacing.lg,
-            ),
-        )
-        PlaceholderBody(
-            message = if (count == 0) {
-                "The archive is empty for now. Everything you write will " +
-                    "gather here by month and year."
-            } else {
-                "Timeline, calendar, and On This Day arrive with the " +
-                    "archive milestone. Nothing you have written is lost " +
-                    "in the meantime."
-            },
-        )
-    }
-}
-
 @Composable
 private fun SettingsPlaceholder(onBack: () -> Unit, onAppearance: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
