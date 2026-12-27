@@ -104,6 +104,13 @@ interface WritingDao {
         toExclusive: Long,
     ): Flow<Int>
 
+    /** The whole archive, newest first; trashed pieces never appear. */
+    @Query(
+        "SELECT * FROM writings WHERE deletedAt IS NULL " +
+            "ORDER BY createdAt DESC",
+    )
+    fun observeArchive(): Flow<List<WritingEntity>>
+
     /** Archive timeline: created in [fromInclusive, toExclusive). */
     @Query(
         "SELECT * FROM writings WHERE deletedAt IS NULL " +

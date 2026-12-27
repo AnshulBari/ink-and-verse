@@ -200,6 +200,49 @@ interface RememberedLineDao {
     )
     fun observeForWriting(writingId: Long): Flow<List<RememberedLineEntity>>
 
+    /**
+     * Saved lines with their source piece's title, newest first. A
+     * line whose source is in the trash hides with it and returns if
+     * the piece is restored.
+     */
+    @Query(
+        """
+        SELECT rl.*, w.title AS sourceTitle,
+            w.type AS sourceType, w.customTypeName AS sourceCustomTypeName
+        FROM remembered_lines rl
+        JOIN writings w ON w.id = rl.writingId AND w.deletedAt IS NULL
+        ORDER BY rl.createdAt DESC, rl.id DESC
+        """,
+    )
+    fun observeAllWithSource(): Flow<List<RememberedLineWithSource>>
+
+    /** The already-saved copy of a line, so remembering twice is a no-op. */
+    @Query(
+        "SELECT * FROM remembered_lines WHERE writingId = :writingId " +
+            "AND lineText = :lineText LIMIT 1",
+    )
+    suspend fun getByWritingAndText(
+        writingId: Long,
+        lineText: String,
+    ): RememberedLineEntity?
+
     @Query("SELECT * FROM remembered_lines ORDER BY createdAt ASC")
     suspend fun getAllForBackup(): List<RememberedLineEntity>
+}
+
+/** A remembered line plus just enough of its source piece to name it. */
+data class RememberedLineWithSource(
+    @androidx.room.Embedded val line: RememberedLineEntity,
+    val sourceTitle: String,
+    val sourceType: WritingType,
+    val sourceCustomTypeName: String?,
+) {
+    val sourceDisplayTitle: String get() = sourceTitle.ifBlank { "Untitled" }
+
+    val sourceTypeLabel: String
+        get() = if (sourceType == WritingType.CUSTOM) {
+            sourceCustomTypeName?.ifBlank { null } ?: WritingType.CUSTOM.label
+        } else {
+            sourceType.label
+        }
 }

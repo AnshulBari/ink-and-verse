@@ -127,18 +127,30 @@ class RememberedLineRepository(
     fun observeLines(): Flow<List<RememberedLineEntity>> =
         rememberedLineDao.observeAll()
 
+    /** Saved lines naming their source piece, for the Archive list. */
+    fun observeLinesWithSource() =
+        rememberedLineDao.observeAllWithSource()
+
     fun observeLinesForWriting(writingId: Long): Flow<List<RememberedLineEntity>> =
         rememberedLineDao.observeForWriting(writingId)
 
-    suspend fun remember(writingId: Long, lineText: String): Long =
-        rememberedLineDao.insert(
+    /**
+     * Saves a line from a piece. Remembering the same line of the
+     * same piece twice keeps the first copy rather than duplicating.
+     */
+    suspend fun remember(writingId: Long, lineText: String): Long {
+        val trimmed = lineText.trim()
+        rememberedLineDao.getByWritingAndText(writingId, trimmed)
+            ?.let { return it.id }
+        return rememberedLineDao.insert(
             RememberedLineEntity(
                 uuid = UUID.randomUUID().toString(),
                 writingId = writingId,
-                lineText = lineText,
+                lineText = trimmed,
                 createdAt = clock(),
             ),
         )
+    }
 
     suspend fun forget(line: RememberedLineEntity) =
         rememberedLineDao.delete(line)

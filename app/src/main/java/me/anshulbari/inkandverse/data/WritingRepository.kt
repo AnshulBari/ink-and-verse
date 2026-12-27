@@ -56,6 +56,17 @@ class WritingRepository(
     fun observeCountCreatedBetween(fromInclusive: Long, toExclusive: Long): Flow<Int> =
         writingDao.observeCountCreatedBetween(fromInclusive, toExclusive)
 
+    /** The whole archive by creation date, newest first. */
+    fun observeArchive(): Flow<List<WritingEntity>> =
+        writingDao.observeArchive()
+
+    /** Same month/day in earlier years; see WritingDao.observeOnThisDay. */
+    fun observeOnThisDay(
+        monthDay: String,
+        currentYear: Int,
+    ): Flow<List<WritingEntity>> =
+        writingDao.observeOnThisDay(monthDay, currentYear)
+
     fun observeTrash(): Flow<List<WritingEntity>> = writingDao.observeTrash()
 
     fun observeCount(): Flow<Int> = writingDao.observeCount()
