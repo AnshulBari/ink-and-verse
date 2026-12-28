@@ -1,6 +1,7 @@
 package me.anshulbari.inkandverse.ui.theme
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +20,9 @@ import androidx.compose.ui.graphics.Color
  */
 val LocalLiteraryTheme = staticCompositionLocalOf { LiteraryThemes.default }
 
+/** The writer's reduce-motion choice, provided at the app root. */
+val LocalReduceMotion = staticCompositionLocalOf { false }
+
 /**
  * Applies a [LiteraryTheme] to the composition. Colour changes animate
  * over [Motion.THEME_CROSSFADE_MS] so switching themes feels like light
@@ -31,10 +35,17 @@ val LocalLiteraryTheme = staticCompositionLocalOf { LiteraryThemes.default }
 @Composable
 fun InkVerseTheme(
     theme: LiteraryTheme = LiteraryThemes.default,
+    reduceMotion: Boolean? = null,
     content: @Composable () -> Unit,
 ) {
-    val animated = theme.animated()
-    CompositionLocalProvider(LocalLiteraryTheme provides animated) {
+    // Null inherits the root's choice, so nested writing/reading
+    // themes honour it without every call site passing it through.
+    val effectiveReduceMotion = reduceMotion ?: LocalReduceMotion.current
+    val animated = theme.animated(effectiveReduceMotion)
+    CompositionLocalProvider(
+        LocalLiteraryTheme provides animated,
+        LocalReduceMotion provides effectiveReduceMotion,
+    ) {
         MaterialTheme(
             colorScheme = animated.toColorScheme(),
             typography = InkVerseTypography,
@@ -46,8 +57,12 @@ fun InkVerseTheme(
 
 /** Returns a copy of the theme with each colour animated toward its target. */
 @Composable
-private fun LiteraryTheme.animated(): LiteraryTheme {
-    val spec = tween<Color>(durationMillis = Motion.THEME_CROSSFADE_MS)
+private fun LiteraryTheme.animated(reduceMotion: Boolean): LiteraryTheme {
+    val spec = if (reduceMotion) {
+        snap<Color>()
+    } else {
+        tween<Color>(durationMillis = Motion.THEME_CROSSFADE_MS)
+    }
     val background by animateColorAsState(background, spec, label = "themeBackground")
     val surface by animateColorAsState(surface, spec, label = "themeSurface")
     val editorBackground by animateColorAsState(

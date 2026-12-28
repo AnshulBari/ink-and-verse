@@ -31,6 +31,8 @@ class MainActivity : FragmentActivity() {
             // Null until DataStore answers; the gate shows a blank
             // themed surface meanwhile rather than flashing content
             // before it knows whether the app lock is on.
+            val reduceMotion by appPreferences.reduceMotion
+                .collectAsState(initial = false)
             val appLock by appPreferences.appLock
                 .collectAsState(initial = null as AppLockPreferences?)
 
@@ -44,7 +46,7 @@ class MainActivity : FragmentActivity() {
                 }
             }
 
-            InkVerseTheme(theme = appTheme) {
+            InkVerseTheme(theme = appTheme, reduceMotion = reduceMotion) {
                 AppLockGate(
                     preferences = appLock,
                     isChangingConfigurations = { isChangingConfigurations },
