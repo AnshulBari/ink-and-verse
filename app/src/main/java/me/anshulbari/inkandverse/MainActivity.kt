@@ -1,11 +1,11 @@
 package me.anshulbari.inkandverse
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import me.anshulbari.inkandverse.data.AppContainer
@@ -13,7 +13,8 @@ import me.anshulbari.inkandverse.ui.navigation.InkVerseNavHost
 import me.anshulbari.inkandverse.ui.theme.InkVerseTheme
 import me.anshulbari.inkandverse.ui.theme.LiteraryThemes
 
-class MainActivity : ComponentActivity() {
+// FragmentActivity, not ComponentActivity: BiometricPrompt requires it.
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
