@@ -1,6 +1,5 @@
 package me.anshulbari.inkandverse.ui.navigation
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -18,7 +17,6 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,8 +38,8 @@ import me.anshulbari.inkandverse.ui.home.HomeScreen
 import me.anshulbari.inkandverse.ui.library.LibraryScreen
 import me.anshulbari.inkandverse.ui.reading.ReadingScreen
 import me.anshulbari.inkandverse.ui.search.SearchScreen
+import me.anshulbari.inkandverse.ui.settings.SettingsScreen
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
-import me.anshulbari.inkandverse.ui.theme.Spacing
 import me.anshulbari.inkandverse.ui.theme.ThemeGallery
 import me.anshulbari.inkandverse.ui.theme.ThemeLevel
 
@@ -213,7 +211,9 @@ fun InkVerseNavHost(
                 )
             }
             composable(Routes.SETTINGS) {
-                SettingsPlaceholder(
+                SettingsScreen(
+                    container = container,
+                    appTheme = appTheme,
                     onBack = { navController.popBackStack() },
                     onAppearance = { navController.navigate(Routes.THEME_GALLERY) },
                 )
@@ -300,36 +300,4 @@ private fun PushedTopBar(title: String, onBack: () -> Unit) {
             }
         },
     )
-}
-
-/**
- * Interim destination: Settings lands on its own milestone day
- * (Day 10); until then it says plainly what exists.
- */
-@Composable
-private fun SettingsPlaceholder(onBack: () -> Unit, onAppearance: () -> Unit) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        PushedTopBar(title = "Settings", onBack = onBack)
-        Column(
-            modifier = Modifier.padding(horizontal = Spacing.pageMargin),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
-        ) {
-            TextButton(onClick = onAppearance) {
-                Text("Appearance — app theme")
-            }
-            Text(
-                text = "Everything in Ink & Verse stays on this device. " +
-                    "The app has no internet permission, no accounts, " +
-                    "no analytics, and no ads.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = "Editor, reading, privacy, and data settings arrive " +
-                    "with the settings milestone.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
 }
