@@ -82,6 +82,16 @@ class AppPreferences(private val dataStore: DataStore<Preferences>) {
 
     val reduceMotion: Flow<Boolean> = data.map { it[REDUCE_MOTION] ?: false }
 
+    val appLock: Flow<AppLockPreferences> = data.map { prefs ->
+        AppLockPreferences(
+            enabled = prefs[APP_LOCK_ENABLED] ?: false,
+            timeout = enumOrDefault(
+                prefs[APP_LOCK_TIMEOUT],
+                AutoLockTimeout.ONE_MINUTE,
+            ),
+        )
+    }
+
     val libraryViewMode: Flow<LibraryViewMode> = data.map {
         enumOrDefault(it[LIBRARY_VIEW_MODE], LibraryViewMode.LIST)
     }
@@ -138,6 +148,12 @@ class AppPreferences(private val dataStore: DataStore<Preferences>) {
     suspend fun setReduceMotion(reduce: Boolean) =
         edit { it[REDUCE_MOTION] = reduce }
 
+    suspend fun setAppLockEnabled(enabled: Boolean) =
+        edit { it[APP_LOCK_ENABLED] = enabled }
+
+    suspend fun setAutoLockTimeout(timeout: AutoLockTimeout) =
+        edit { it[APP_LOCK_TIMEOUT] = timeout.name }
+
     suspend fun setLibraryViewMode(mode: LibraryViewMode) =
         edit { it[LIBRARY_VIEW_MODE] = mode.name }
 
@@ -192,6 +208,8 @@ class AppPreferences(private val dataStore: DataStore<Preferences>) {
             floatPreferencesKey("reading_paragraph_spacing")
         private val READING_ALIGNMENT = stringPreferencesKey("reading_alignment")
         private val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
+        private val APP_LOCK_ENABLED = booleanPreferencesKey("app_lock_enabled")
+        private val APP_LOCK_TIMEOUT = stringPreferencesKey("app_lock_timeout")
         private val LIBRARY_VIEW_MODE = stringPreferencesKey("library_view_mode")
         private val LIBRARY_SORT = stringPreferencesKey("library_sort")
         private val RECENT_SEARCHES = stringSetPreferencesKey("recent_searches")
