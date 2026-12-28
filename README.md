@@ -76,7 +76,11 @@ typography controls and per-writing themes, the Library (categories,
 collections, sorting, combinable filters, list/grid), unified FTS
 search, Fragments (capture, tags, convert to writing), and the Archive
 (timeline by month, calendar browsing, *On This Day*, type/theme
-filters, and *Lines I Want to Remember* saved from Reading).
+filters, and *Lines I Want to Remember* saved from Reading), and
+Settings with the optional app lock (appearance and reduce-motion,
+editor and reading preferences with live previews, biometric unlock
+with device-credential fallback and a configurable auto-lock period,
+storage information, and About).
 
 ## Building
 
