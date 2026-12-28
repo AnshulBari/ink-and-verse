@@ -107,6 +107,7 @@ fun SettingsScreen(
             EditorSection(state = state, viewModel = viewModel)
             ReadingSection(state = state, viewModel = viewModel)
             PrivacySection(state = state, viewModel = viewModel)
+            StorageAndAboutSection(storage = state.storage)
         }
     }
 }
