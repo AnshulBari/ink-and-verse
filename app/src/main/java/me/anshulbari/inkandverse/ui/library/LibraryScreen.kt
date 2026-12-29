@@ -93,6 +93,7 @@ fun LibraryScreen(
     var actionWriting by remember { mutableStateOf<WritingEntity?>(null) }
     var moveWriting by remember { mutableStateOf<WritingEntity?>(null) }
     var themeWriting by remember { mutableStateOf<WritingEntity?>(null) }
+    var exportWriting by remember { mutableStateOf<WritingEntity?>(null) }
     var showCreateCollection by remember { mutableStateOf(false) }
     var showTypePicker by remember { mutableStateOf(false) }
     var collectionMenu by remember {
@@ -278,6 +279,10 @@ fun LibraryScreen(
                 actionWriting = null
                 themeWriting = writing
             },
+            onExport = {
+                actionWriting = null
+                exportWriting = writing
+            },
             onDelete = {
                 actionWriting = null
                 viewModel.moveToTrash(writing)
@@ -293,6 +298,24 @@ fun LibraryScreen(
                 }
             },
             onDismiss = { actionWriting = null },
+        )
+    }
+
+    exportWriting?.let { writing ->
+        ExportSheet(
+            writing = writing,
+            collectionName = state.collections
+                .firstOrNull { it.collection.id == writing.collectionId }
+                ?.collection?.name,
+            tagNames = state.tagsByWriting[writing.id]
+                .orEmpty().map { it.name },
+            onDone = { message ->
+                exportWriting = null
+                scope.launch {
+                    snackbarHostState.showSnackbar(message)
+                }
+            },
+            onDismiss = { exportWriting = null },
         )
     }
 

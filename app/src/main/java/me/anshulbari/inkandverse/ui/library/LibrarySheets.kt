@@ -263,8 +263,7 @@ private fun SheetSection(
 }
 
 /**
- * Long-press actions for one piece. Export joins this list with the
- * backup/export milestone; until then it is absent rather than fake.
+ * Long-press actions for one piece, export included.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -274,6 +273,7 @@ internal fun WritingActionsSheet(
     onTogglePinned: () -> Unit,
     onMoveToCollection: () -> Unit,
     onChangeTheme: () -> Unit,
+    onExport: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -300,6 +300,7 @@ internal fun WritingActionsSheet(
             )
             ActionRow("Move to collection", onMoveToCollection)
             ActionRow("Change theme", onChangeTheme)
+            ActionRow("Export", onExport)
             ActionRow("Delete", onDelete)
         }
     }
