@@ -80,7 +80,11 @@ filters, and *Lines I Want to Remember* saved from Reading), and
 Settings with the optional app lock (appearance and reduce-motion,
 editor and reading preferences with live previews, biometric unlock
 with device-credential fallback and a configurable auto-lock period,
-storage information, and About).
+storage information, and About), and backup, restore, and export
+(checksummed JSON and ZIP backups through the system file picker —
+the ZIP also carries a readable Markdown copy of each piece —
+validated restore with a merge-or-replace choice, and per-piece
+TXT, Markdown, and PDF export or share from the Library).
 
 ## Building
 
