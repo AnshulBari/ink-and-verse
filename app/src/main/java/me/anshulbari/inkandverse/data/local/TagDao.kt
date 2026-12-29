@@ -116,6 +116,16 @@ interface TagDao {
     )
     suspend fun deleteOrphans(): Int
 
+    /** Restore-replace only; cross-refs are cleared first. */
+    @Query("DELETE FROM writing_tags")
+    suspend fun deleteAllWritingTags()
+
+    @Query("DELETE FROM fragment_tags")
+    suspend fun deleteAllFragmentTags()
+
+    @Query("DELETE FROM tags")
+    suspend fun deleteAll()
+
     @Query("SELECT * FROM tags ORDER BY name COLLATE NOCASE ASC")
     suspend fun getAllForBackup(): List<TagEntity>
 
@@ -176,6 +186,9 @@ interface FragmentDao {
     @Query("SELECT COUNT(*) FROM fragments WHERE deletedAt IS NULL")
     fun observeCount(): Flow<Int>
 
+    @Query("DELETE FROM fragments")
+    suspend fun deleteAll()
+
     @Query("SELECT * FROM fragments ORDER BY createdAt ASC")
     suspend fun getAllForBackup(): List<FragmentEntity>
 }
@@ -225,6 +238,9 @@ interface RememberedLineDao {
         writingId: Long,
         lineText: String,
     ): RememberedLineEntity?
+
+    @Query("DELETE FROM remembered_lines")
+    suspend fun deleteAll()
 
     @Query("SELECT * FROM remembered_lines ORDER BY createdAt ASC")
     suspend fun getAllForBackup(): List<RememberedLineEntity>

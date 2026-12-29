@@ -1,6 +1,7 @@
 package me.anshulbari.inkandverse.data
 
 import android.content.Context
+import me.anshulbari.inkandverse.data.backup.BackupRepository
 import me.anshulbari.inkandverse.data.local.InkVerseDatabase
 
 /**
@@ -35,6 +36,10 @@ class AppContainer(context: Context) {
 
     val rememberedLineRepository: RememberedLineRepository by lazy {
         RememberedLineRepository(database.rememberedLineDao())
+    }
+
+    val backupRepository: BackupRepository by lazy {
+        BackupRepository(database, appPreferences, themePreferences)
     }
 
     val searchRepository: SearchRepository by lazy {

@@ -179,6 +179,10 @@ interface WritingDao {
     )
     fun observeTotalWords(): Flow<Int>
 
+    /** Restore-replace only: empties the table inside its transaction. */
+    @Query("DELETE FROM writings")
+    suspend fun deleteAll()
+
     /** Everything, trash included — for backup. */
     @Query("SELECT * FROM writings ORDER BY createdAt ASC")
     suspend fun getAllForBackup(): List<WritingEntity>
@@ -216,6 +220,9 @@ interface CollectionDao {
 
     @Query("SELECT COUNT(*) FROM collections")
     suspend fun count(): Int
+
+    @Query("DELETE FROM collections")
+    suspend fun deleteAll()
 
     @Query("SELECT * FROM collections ORDER BY sortOrder ASC, name COLLATE NOCASE ASC")
     suspend fun getAllForBackup(): List<CollectionEntity>
