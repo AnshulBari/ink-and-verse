@@ -107,6 +107,7 @@ fun SettingsScreen(
             EditorSection(state = state, viewModel = viewModel)
             ReadingSection(state = state, viewModel = viewModel)
             PrivacySection(state = state, viewModel = viewModel)
+            BackupSection(state = state.backup, viewModel = viewModel)
             StorageAndAboutSection(storage = state.storage)
         }
     }
@@ -372,7 +373,7 @@ private fun SwitchRow(
 }
 
 @Composable
-private fun ChoiceRow(
+internal fun ChoiceRow(
     label: String,
     value: String,
     onClick: () -> Unit,
