@@ -106,17 +106,17 @@ object WritingImport {
 
     /**
      * Our TXT export: title, optional subtitle, a
-     * "Type · Collection · 3 January 2026 · #tag" meta line, two blank
-     * lines, then the body. Recognised by that meta line so an ordinary
-     * text file is never mistaken for one.
+     * "Type · Collection · 3 January 2026 · #tag" meta line, a blank
+     * line, then the body. Recognised by that meta line — date and
+     * all — so an ordinary text file is never mistaken for one.
      */
     private fun parseTxtExport(text: String): ImportedWriting? {
         val lines = text.lines()
         val metaIndex = (1..3).firstOrNull { index ->
             val line = lines.getOrNull(index) ?: return@firstOrNull false
             line.contains(" · ") &&
-                lines.getOrNull(index + 1).isNullOrEmpty() &&
-                lines.getOrNull(index + 2).isNullOrEmpty()
+                line.split(" · ").any { DATE_LINE.matches(it.trim()) } &&
+                lines.getOrNull(index + 1).isNullOrEmpty()
         } ?: return null
         val title = lines[0].trim()
         if (title.isEmpty() || title.length > MAX_TITLE_LENGTH) return null
@@ -130,7 +130,7 @@ object WritingImport {
         // Between the type and the date sits the collection, if any.
         val middle = parts.drop(1).filterNot { it.startsWith("#") }
         val collection = middle.firstOrNull { !DATE_LINE.matches(it) }
-        val bodyStart = lines.drop(metaIndex + 3).joinToString("\n")
+        val bodyStart = lines.drop(metaIndex + 2).joinToString("\n")
         return ImportedWriting(
             title = title,
             subtitle = subtitle,
