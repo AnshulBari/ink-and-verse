@@ -57,10 +57,11 @@ assigned per piece of writing, and thoughtful archival features.
 
 ## Status
 
-In active incremental development (12-day build, 19–30 December 2026; see
+**v1.0.0**, built incrementally over 12 days (19–30 December 2026; see
 [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md)). Requirements are in
-[`docs/PRD.md`](docs/PRD.md) and the screen-by-screen specification in
-[`docs/UI_UX_SPEC.md`](docs/UI_UX_SPEC.md).
+[`docs/PRD.md`](docs/PRD.md), the screen-by-screen specification in
+[`docs/UI_UX_SPEC.md`](docs/UI_UX_SPEC.md), and the on-device checks in
+[`docs/SMOKE_TEST.md`](docs/SMOKE_TEST.md).
 
 Landed so far: Android project foundation (Gradle wrapper, version catalog,
 app module with no `INTERNET` permission, CI build check), the design
@@ -84,7 +85,12 @@ storage information, and About), and backup, restore, and export
 (checksummed JSON and ZIP backups through the system file picker —
 the ZIP also carries a readable Markdown copy of each piece —
 validated restore with a merge-or-replace choice, and per-piece
-TXT, Markdown, and PDF export or share from the Library).
+TXT, Markdown, and PDF export or share from the Library), the Trash
+(restorable for 30 days, then purged on launch; permanent deletion
+always asks first), TXT/Markdown import from Settings (the app's own
+exports return with type, collection, tags, and date), and the release
+hardening pass (accessibility roles and touch targets, R8 minification
+with resource shrinking, signed release APK/AAB).
 
 ## Building
 
@@ -97,7 +103,23 @@ Requires JDK 21 and the Android SDK with platform 37.2 and build-tools
 ```
 
 The debug APK lands in `app/build/outputs/apk/debug/`. The app declares no
-`INTERNET` permission — CI fails the build if one ever appears.
+`INTERNET` permission — CI fails the build if one ever appears, in the
+debug or the minified release APK.
+
+Release builds are signed with a keystore that lives outside this repo.
+Point Gradle at a properties file (`storeFile`, `storePassword`,
+`keyAlias`, `keyPassword`) and build:
+
+```bash
+./gradlew :app:assembleRelease :app:bundleRelease \
+    -PinkKeystoreProperties=/path/to/keystore.properties
+```
+
+Without that property the release build is unsigned (that is what CI
+produces). Whoever holds the keystore signs every future update —
+losing it means a new build cannot install over the old app, so keep
+the file backed up in two places and its password in a password
+manager. Never commit either.
 
 ## Roadmap
 
