@@ -1,3 +1,6 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -18,7 +21,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -26,9 +29,50 @@ android {
         }
     }
 
+    // Release signing lives outside the repo: point
+    // -PinkKeystoreProperties=/path/to/keystore.properties (or the
+    // INK_KEYSTORE_PROPERTIES env var) at a properties file holding
+    // storeFile/storePassword/keyAlias/keyPassword. Without it the
+    // release build is unsigned, which is what CI produces — the key
+    // itself is never committed (see .gitignore).
+    val keystorePropertiesPath: String? =
+        (project.findProperty("inkKeystoreProperties") as String?)
+            ?: System.getenv("INK_KEYSTORE_PROPERTIES")
+    val keystoreProperties = keystorePropertiesPath?.let { path ->
+        val file = File(path)
+        if (file.isFile) {
+            Properties().apply { file.inputStream().use { load(it) } }
+                .also { props ->
+                    // storeFile may be relative to the properties file.
+                    val store = File(props.getProperty("storeFile"))
+                    if (!store.isAbsolute) {
+                        props.setProperty(
+                            "storeFile",
+                            File(file.parentFile, store.path).path,
+                        )
+                    }
+                }
+        } else {
+            null
+        }
+    }
+
+    signingConfigs {
+        if (keystoreProperties != null) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

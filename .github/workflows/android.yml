@@ -42,3 +42,18 @@ jobs:
             echo "::error::APK declares INTERNET permission; Ink & Verse is offline by construction."
             exit 1
           fi
+
+      # R8 + resource shrinking must keep working even though CI has
+      # no signing key: this produces the unsigned release APK.
+      - name: Assemble release APK (unsigned, minified)
+        run: ./gradlew :app:assembleRelease
+
+      - name: Verify no INTERNET permission in release APK
+        run: |
+          APK=app/build/outputs/apk/release/app-release-unsigned.apk
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump permissions "$APK"
+          if "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump permissions "$APK" \
+              | grep -q 'android.permission.INTERNET'; then
+            echo "::error::Release APK declares INTERNET permission; Ink & Verse is offline by construction."
+            exit 1
+          fi
