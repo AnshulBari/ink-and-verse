@@ -9,6 +9,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import me.anshulbari.inkandverse.data.AppContainer
 import me.anshulbari.inkandverse.data.AppLockPreferences
@@ -23,6 +24,13 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = AppContainer(this)
+        // The trash promise, kept: pieces and fragments trashed more
+        // than 30 days ago are removed for good, once per launch, off
+        // the main thread. Nothing here blocks the first frame.
+        lifecycleScope.launch(Dispatchers.IO) {
+            container.writingRepository.purgeExpiredTrash()
+            container.fragmentRepository.purgeExpiredTrash()
+        }
         val themePreferences = container.themePreferences
         val appPreferences = container.appPreferences
         setContent {

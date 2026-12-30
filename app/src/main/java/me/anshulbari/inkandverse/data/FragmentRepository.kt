@@ -58,6 +58,13 @@ class FragmentRepository(
 
     suspend fun restoreFromTrash(id: Long) = fragmentDao.restoreFromTrash(id)
 
+    /** Permanently removes trashed fragments past the retention window. */
+    suspend fun purgeExpiredTrash(
+        retentionDays: Long = WritingRepository.TRASH_RETENTION_DAYS,
+    ): Int = fragmentDao.purgeTrashOlderThan(
+        clock() - retentionDays * DAY_MILLIS,
+    )
+
     /**
      * Turns a fragment into a writing, carrying its tags over. The
      * fragment text becomes the body verbatim; a single short line also
@@ -92,6 +99,8 @@ class FragmentRepository(
     }
 
     companion object {
+        private const val DAY_MILLIS = 24L * 60 * 60 * 1000
+
         /** First line as title only when it is the whole, short fragment. */
         fun suggestedTitle(text: String): String {
             val trimmed = text.trim()
@@ -99,4 +108,5 @@ class FragmentRepository(
             return if (singleLine && trimmed.length <= 80) trimmed else ""
         }
     }
+
 }
