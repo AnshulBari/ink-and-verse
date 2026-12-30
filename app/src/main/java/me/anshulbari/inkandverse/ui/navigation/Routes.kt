@@ -16,6 +16,7 @@ object Routes {
     const val SEARCH = "search"
     const val SETTINGS = "settings"
     const val THEME_GALLERY = "settings/appearance"
+    const val TRASH = "settings/trash"
     const val EDITOR = "editor/{writingId}"
     const val READING = "reading/{writingId}"
 

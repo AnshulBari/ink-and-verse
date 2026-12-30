@@ -39,6 +39,7 @@ import me.anshulbari.inkandverse.ui.library.LibraryScreen
 import me.anshulbari.inkandverse.ui.reading.ReadingScreen
 import me.anshulbari.inkandverse.ui.search.SearchScreen
 import me.anshulbari.inkandverse.ui.settings.SettingsScreen
+import me.anshulbari.inkandverse.ui.trash.TrashScreen
 import me.anshulbari.inkandverse.ui.theme.LiteraryTheme
 import me.anshulbari.inkandverse.ui.theme.ThemeGallery
 import me.anshulbari.inkandverse.ui.theme.ThemeLevel
@@ -216,6 +217,13 @@ fun InkVerseNavHost(
                     appTheme = appTheme,
                     onBack = { navController.popBackStack() },
                     onAppearance = { navController.navigate(Routes.THEME_GALLERY) },
+                    onTrash = { navController.navigate(Routes.TRASH) },
+                )
+            }
+            composable(Routes.TRASH) {
+                TrashScreen(
+                    container = container,
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable(Routes.THEME_GALLERY) {

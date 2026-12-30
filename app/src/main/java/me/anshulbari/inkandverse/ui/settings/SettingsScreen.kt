@@ -66,6 +66,7 @@ fun SettingsScreen(
     appTheme: LiteraryTheme,
     onBack: () -> Unit,
     onAppearance: () -> Unit,
+    onTrash: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -108,6 +109,13 @@ fun SettingsScreen(
             ReadingSection(state = state, viewModel = viewModel)
             PrivacySection(state = state, viewModel = viewModel)
             BackupSection(state = state.backup, viewModel = viewModel)
+            SettingsSection(title = "Trash") {
+                NoteText(
+                    "Pieces moved to the trash can be restored for " +
+                        "30 days, then they are removed for good.",
+                )
+                ChoiceRow(label = "Open trash", value = "", onClick = onTrash)
+            }
             StorageAndAboutSection(storage = state.storage)
         }
     }
