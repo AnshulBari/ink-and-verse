@@ -2,6 +2,7 @@ package me.anshulbari.inkandverse.ui.settings
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -28,6 +29,7 @@ import me.anshulbari.inkandverse.data.backup.BackupFormat
 import me.anshulbari.inkandverse.data.backup.BackupFormatException
 import me.anshulbari.inkandverse.data.backup.RestoreMode
 import me.anshulbari.inkandverse.data.local.InkVerseDatabase
+import me.anshulbari.inkandverse.data.importing.WritingImport
 import me.anshulbari.inkandverse.data.local.WritingType
 
 /** Everything Settings renders, from the one preferences store. */
@@ -38,6 +40,7 @@ data class SettingsUiState(
     val appLock: AppLockPreferences = AppLockPreferences(),
     val storage: StorageInfo = StorageInfo(),
     val backup: BackupUiState = BackupUiState(),
+    val importing: ImportUiState = ImportUiState(),
 )
 
 /** A validated backup waiting for the merge/replace choice. */
@@ -48,6 +51,12 @@ data class PendingRestore(
     val fragments: Int,
     val collections: Int,
     val rememberedLines: Int,
+)
+
+/** Import progress and the last outcome, shown in Settings. */
+data class ImportUiState(
+    val busy: Boolean = false,
+    val message: String? = null,
 )
 
 /** Backup/restore progress and the last outcome, shown in Settings. */
@@ -68,6 +77,7 @@ class SettingsViewModel(
     private val databaseBytes = MutableStateFlow(databaseSizeBytes())
 
     private val backupState = MutableStateFlow(BackupUiState())
+    private val importState = MutableStateFlow(ImportUiState())
     private var pendingBackup: BackupData? = null
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -81,7 +91,10 @@ class SettingsViewModel(
             SettingsUiState(editor, reading, reduceMotion, appLock, storage)
         },
         backupState,
-    ) { base, backup -> base.copy(backup = backup) }.stateIn(
+        importState,
+    ) { base, backup, importing ->
+        base.copy(backup = backup, importing = importing)
+    }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = SettingsUiState(),
@@ -277,6 +290,98 @@ class SettingsViewModel(
         }
     }
 
+    // -- Import ---------------------------------------------------------
+    // Each picked file becomes one draft piece; a file that cannot be
+    // read is counted and reported, never silently dropped.
+
+    fun importFiles(context: Context, uris: List<Uri>) {
+        if (importState.value.busy) return
+        importState.value = ImportUiState(busy = true)
+        viewModelScope.launch {
+            var imported = 0
+            var failed = 0
+            var lastTitle: String? = null
+            for (uri in uris) {
+                val title = runCatching { importOne(context, uri) }
+                    .getOrNull()
+                if (title == null) {
+                    failed++
+                } else {
+                    imported++
+                    lastTitle = title
+                }
+            }
+            refreshStorageSize()
+            importState.value = ImportUiState(
+                message = buildString {
+                    when {
+                        imported == 0 ->
+                            append("Nothing was imported. ")
+                        imported == 1 ->
+                            append("Imported \u201C$lastTitle\u201D ")
+                                .append("into the Library. ")
+                        else ->
+                            append("Imported $imported pieces ")
+                                .append("into the Library. ")
+                    }
+                    if (failed > 0) {
+                        append(
+                            if (failed == 1) {
+                                "1 file could not be read as text."
+                            } else {
+                                "$failed files could not be read as text."
+                            },
+                        )
+                    }
+                }.trim(),
+            )
+        }
+    }
+
+    /** Imports one file; returns its title, or null if unreadable. */
+    private suspend fun importOne(context: Context, uri: Uri): String? {
+        val (name, text) = withContext(Dispatchers.IO) {
+            val displayName = context.contentResolver
+                .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                } ?: "untitled.txt"
+            val stream = context.contentResolver.openInputStream(uri)
+                ?: error("The chosen file could not be opened.")
+            val bytes = stream.use { input ->
+                val buffer = ByteArray(MAX_IMPORT_BYTES + 1)
+                var total = 0
+                while (total < buffer.size) {
+                    val read = input.read(buffer, total, buffer.size - total)
+                    if (read < 0) break
+                    total += read
+                }
+                if (total > MAX_IMPORT_BYTES) {
+                    error("That file is too large to be one piece.")
+                }
+                buffer.copyOf(total)
+            }
+            displayName to String(bytes, Charsets.UTF_8)
+        }
+        val parsed = WritingImport.parse(name, text) ?: return null
+        val collectionId = parsed.collectionName?.let {
+            container.collectionRepository.findOrCreate(it)
+        }
+        val id = container.writingRepository.create(
+            title = parsed.title,
+            body = parsed.body,
+            type = parsed.type,
+            customTypeName = parsed.customTypeName,
+            collectionId = collectionId,
+            subtitle = parsed.subtitle,
+            createdAt = parsed.createdAt,
+        )
+        if (parsed.tags.isNotEmpty()) {
+            container.writingRepository.setTags(id, parsed.tags)
+        }
+        return parsed.title.ifBlank { "Untitled" }
+    }
+
     fun dismissRestore() {
         pendingBackup = null
         if (!backupState.value.busy) backupState.value = BackupUiState()
@@ -287,6 +392,9 @@ class SettingsViewModel(
     }
 
     companion object {
+        /** One piece, not a library: 5 MB of text is a novel. */
+        private const val MAX_IMPORT_BYTES = 5 * 1024 * 1024
+
         fun factory(
             container: AppContainer,
             context: Context,

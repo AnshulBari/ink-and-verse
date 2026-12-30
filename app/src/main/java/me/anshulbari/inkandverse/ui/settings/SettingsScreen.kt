@@ -109,6 +109,7 @@ fun SettingsScreen(
             ReadingSection(state = state, viewModel = viewModel)
             PrivacySection(state = state, viewModel = viewModel)
             BackupSection(state = state.backup, viewModel = viewModel)
+            ImportSection(state = state.importing, viewModel = viewModel)
             SettingsSection(title = "Trash") {
                 NoteText(
                     "Pieces moved to the trash can be restored for " +

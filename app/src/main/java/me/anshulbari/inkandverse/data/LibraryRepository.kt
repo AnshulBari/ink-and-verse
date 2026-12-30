@@ -39,6 +39,10 @@ class CollectionRepository(
         )
     }
 
+    /** The shelf with this name, creating it on first use (import). */
+    suspend fun findOrCreate(name: String): Long =
+        collectionDao.getByName(name.trim())?.id ?: create(name)
+
     suspend fun rename(id: Long, name: String, description: String? = null) {
         val existing = collectionDao.getById(id) ?: return
         collectionDao.update(

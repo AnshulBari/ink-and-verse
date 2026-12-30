@@ -80,12 +80,16 @@ class WritingRepository(
         customTypeName: String? = null,
         collectionId: Long? = null,
         themeId: String? = null,
+        subtitle: String? = null,
+        /** Imported pieces keep their original date when known. */
+        createdAt: Long? = null,
     ): Long {
-        val now = clock()
+        val now = createdAt ?: clock()
         return writingDao.insert(
             WritingEntity(
                 uuid = UUID.randomUUID().toString(),
                 title = title,
+                subtitle = subtitle,
                 body = body,
                 type = type,
                 customTypeName = customTypeName,

@@ -203,6 +203,11 @@ interface CollectionDao {
     @Query("SELECT * FROM collections WHERE id = :id")
     suspend fun getById(id: Long): CollectionEntity?
 
+    @Query(
+        "SELECT * FROM collections WHERE name = :name COLLATE NOCASE LIMIT 1",
+    )
+    suspend fun getByName(name: String): CollectionEntity?
+
     @Query("SELECT * FROM collections ORDER BY sortOrder ASC, name COLLATE NOCASE ASC")
     fun observeAll(): Flow<List<CollectionEntity>>
 
