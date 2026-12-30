@@ -49,6 +49,12 @@ data class ArchiveMonth(
  */
 object ArchiveLogic {
 
+    // Formatters are thread-safe and built once, not per row.
+    private val MONTH_FORMAT =
+        DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)
+    private val DATE_FORMAT =
+        DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
+
     fun applyFilters(
         writings: List<WritingEntity>,
         filters: ArchiveFilters,
@@ -70,7 +76,7 @@ object ArchiveLogic {
             .map { (month, pieces) -> ArchiveMonth(month, pieces) }
 
     fun monthLabel(month: YearMonth): String =
-        month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
+        month.format(MONTH_FORMAT)
 
     /** "6 pieces · 4,120 words" — informative, never competitive. */
     fun monthSummary(writings: List<WritingEntity>): String {
@@ -151,7 +157,7 @@ object ArchiveLogic {
         createdAtMillis: Long,
         zone: ZoneId = ZoneId.systemDefault(),
     ): String = localDate(createdAtMillis, zone)
-        .format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH))
+        .format(DATE_FORMAT)
 
     /**
      * Lines that can be saved to Lines I Want to Remember: the piece's

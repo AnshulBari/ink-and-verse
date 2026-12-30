@@ -35,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -250,8 +252,13 @@ private fun CalendarDay(
                     else -> MaterialTheme.colorScheme.background
                 },
             )
-            .clickable(enabled = day != null, onClick = onClick)
+            .clickable(
+                enabled = day != null,
+                role = Role.Button,
+                onClick = onClick,
+            )
             .semantics {
+                selected = isSelected
                 if (day != null) {
                     contentDescription = buildString {
                         append(day.dayOfMonth)

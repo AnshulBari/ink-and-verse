@@ -13,6 +13,11 @@ import java.util.Locale
  */
 object HomeFormatting {
 
+    private val DATE_LINE_FORMAT =
+        DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH)
+    private val EDITED_DATE_FORMAT =
+        DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
+
     /**
      * Late night gets "Still up?" rather than a scolding; the small
      * hours before dawn are still night, not morning.
@@ -29,9 +34,8 @@ object HomeFormatting {
 
     /** e.g. "TUESDAY, 22 DECEMBER" — set in small caps by the caller. */
     fun dateLine(nowMillis: Long, zone: ZoneId = ZoneId.systemDefault()): String {
-        val formatter = DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH)
         return Instant.ofEpochMilli(nowMillis).atZone(zone)
-            .format(formatter)
+            .format(DATE_LINE_FORMAT)
             .uppercase(Locale.ENGLISH)
     }
 
@@ -60,9 +64,8 @@ object HomeFormatting {
                 "edited $days day${plural(days)} ago"
             }
             else -> {
-                val formatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
                 val date = Instant.ofEpochMilli(updatedAtMillis).atZone(zone)
-                    .format(formatter)
+                    .format(EDITED_DATE_FORMAT)
                 "edited $date"
             }
         }

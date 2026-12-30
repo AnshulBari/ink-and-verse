@@ -58,8 +58,10 @@ data class EditorUiState(
             type.label
         }
 
-    val wordCount: Int get() = TextCounts.words(body.text)
-    val characterCount: Int get() = TextCounts.characters(body.text)
+    // Lazy: several composables read these per recomposition, and the
+    // body should only be scanned once for a given state.
+    val wordCount: Int by lazy { TextCounts.words(body.text) }
+    val characterCount: Int by lazy { TextCounts.characters(body.text) }
 
     /** No words and no shelving: a brand-new piece never started. */
     val isCompletelyEmpty: Boolean

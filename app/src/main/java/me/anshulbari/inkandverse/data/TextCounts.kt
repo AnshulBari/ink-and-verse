@@ -9,9 +9,23 @@ package me.anshulbari.inkandverse.data
 object TextCounts {
 
     fun words(body: String): Int {
-        if (body.isBlank()) return 0
-        return body.split(Regex("\\s+"))
-            .count { token -> token.any { it.isLetterOrDigit() } }
+        // One pass, no token allocation: this runs on every keystroke
+        // in the editor, where a split-and-regex count would churn.
+        var count = 0
+        var inToken = false
+        var tokenHasWordChar = false
+        for (char in body) {
+            if (char.isWhitespace()) {
+                if (inToken && tokenHasWordChar) count++
+                inToken = false
+                tokenHasWordChar = false
+            } else {
+                inToken = true
+                if (char.isLetterOrDigit()) tokenHasWordChar = true
+            }
+        }
+        if (inToken && tokenHasWordChar) count++
+        return count
     }
 
     fun characters(body: String): Int = body.length
