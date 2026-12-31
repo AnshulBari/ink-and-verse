@@ -16,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -117,13 +117,17 @@ val adaptiveLayout: AdaptiveLayout
 
 @Composable
 fun rememberAdaptiveLayout(): AdaptiveLayout {
-    val configuration = LocalConfiguration.current
-    val fontScale = LocalDensity.current.fontScale
-    return AdaptiveLogic.layout(
-        widthDp = configuration.screenWidthDp,
-        heightDp = configuration.screenHeightDp,
-        fontScale = fontScale,
-    )
+    // Window size, not device size: split-screen and foldables
+    // resize the window without changing the display.
+    val containerSize = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    return with(density) {
+        AdaptiveLogic.layout(
+            widthDp = containerSize.width.toDp().value.toInt(),
+            heightDp = containerSize.height.toDp().value.toInt(),
+            fontScale = fontScale,
+        )
+    }
 }
 
 /**
