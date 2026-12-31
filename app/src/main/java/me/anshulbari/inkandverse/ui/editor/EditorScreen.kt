@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
@@ -197,6 +199,7 @@ private fun EditorScreenContent(
                             Text(
                                 text = state.typeLabel,
                                 style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
                             )
                             Icon(
                                 Icons.Filled.ArrowDropDown,
@@ -216,7 +219,11 @@ private fun EditorScreenContent(
                 actions = {
                     if (!state.isLoading && !state.notFound) {
                         Text(
-                            text = saveIndicatorText(saveState),
+                            text = saveIndicatorText(
+                                saveState,
+                                compact = adaptiveLayout.compactChrome,
+                            ),
+                            maxLines = 1,
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
@@ -462,8 +469,14 @@ private fun EditorFields(state: EditorUiState, viewModel: EditorViewModel) {
         }
     }
 
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
     Column(
         modifier = Modifier
+            .widthIn(max = adaptiveLayout.textMaxWidth)
+            .fillMaxWidth()
             .fillMaxSize()
             .padding(horizontal = adaptiveLayout.pageMargin),
     ) {
@@ -545,6 +558,7 @@ private fun EditorFields(state: EditorUiState, viewModel: EditorViewModel) {
             },
         )
     }
+    }
 }
 
 @Composable
@@ -554,68 +568,112 @@ private fun EditorBottomBar(
     onRedo: () -> Unit,
     onFormat: (MarkdownAction) -> Unit,
 ) {
+    val layout = adaptiveLayout
     Column(modifier = Modifier.imePadding()) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = adaptiveLayout.pageMargin),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(
-                onClick = { onFormat(MarkdownAction.BOLD) },
-                modifier = Modifier.semantics { contentDescription = "Bold" },
+        if (layout.compactHeight) {
+            // Landscape / split-screen: one scrollable row instead of
+            // two, so the page keeps most of the short window.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = layout.pageMargin),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    "B",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = LoraFamily,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    ),
-                )
+                FormatButtons(onFormat)
+                TextButton(onClick = onUndo, enabled = state.canUndo) {
+                    Text("Undo", maxLines = 1)
+                }
+                TextButton(onClick = onRedo, enabled = state.canRedo) {
+                    Text("Redo", maxLines = 1)
+                }
+                if (state.editorPreferences.showWordCount) {
+                    Text(
+                        text = countsText(
+                            state.wordCount,
+                            state.characterCount,
+                            compact = true,
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = Spacing.sm),
+                    )
+                }
             }
-            TextButton(
-                onClick = { onFormat(MarkdownAction.ITALIC) },
-                modifier = Modifier.semantics { contentDescription = "Italic" },
-            ) {
-                Text(
-                    "I",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = LoraFamily,
-                        fontStyle = FontStyle.Italic,
-                    ),
-                )
-            }
-            TextButton(onClick = { onFormat(MarkdownAction.QUOTE) }) {
-                Text("> Quote")
-            }
-            TextButton(onClick = { onFormat(MarkdownAction.RULE) }) {
-                Text("— Rule")
-            }
+            return@Column
         }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = adaptiveLayout.pageMargin, vertical = Spacing.xs),
+                .padding(horizontal = layout.pageMargin),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FormatButtons(onFormat)
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = layout.pageMargin, vertical = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (state.editorPreferences.showWordCount) {
                 Text(
-                    text = countsText(state.wordCount, state.characterCount),
+                    text = countsText(
+                        state.wordCount,
+                        state.characterCount,
+                        compact = layout.compactChrome,
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
                     modifier = Modifier.weight(1f),
                 )
             } else {
                 Box(modifier = Modifier.weight(1f))
             }
             TextButton(onClick = onUndo, enabled = state.canUndo) {
-                Text("Undo")
+                Text("Undo", maxLines = 1)
             }
             TextButton(onClick = onRedo, enabled = state.canRedo) {
-                Text("Redo")
+                Text("Redo", maxLines = 1)
             }
         }
+    }
+}
+
+@Composable
+private fun FormatButtons(onFormat: (MarkdownAction) -> Unit) {
+    TextButton(
+        onClick = { onFormat(MarkdownAction.BOLD) },
+        modifier = Modifier.semantics { contentDescription = "Bold" },
+    ) {
+        Text(
+            "B",
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = LoraFamily,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            ),
+        )
+    }
+    TextButton(
+        onClick = { onFormat(MarkdownAction.ITALIC) },
+        modifier = Modifier.semantics { contentDescription = "Italic" },
+    ) {
+        Text(
+            "I",
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = LoraFamily,
+                fontStyle = FontStyle.Italic,
+            ),
+        )
+    }
+    TextButton(onClick = { onFormat(MarkdownAction.QUOTE) }) {
+        Text("> Quote", maxLines = 1)
+    }
+    TextButton(onClick = { onFormat(MarkdownAction.RULE) }) {
+        Text("— Rule", maxLines = 1)
     }
 }
 
@@ -623,19 +681,30 @@ private fun EditorBottomBar(
 internal fun saveIndicatorText(
     saveState: SaveState,
     zone: ZoneId = ZoneId.systemDefault(),
+    compact: Boolean = false,
 ): String = when (saveState) {
     is SaveState.Saving -> "Saving…"
     is SaveState.Unsaved -> "Unsaved"
     is SaveState.Failed -> "Not saved"
-    is SaveState.Saved -> "Saved · " + DateTimeFormatter.ofPattern("HH:mm")
-        .withZone(zone)
-        .format(Instant.ofEpochMilli(saveState.atMs))
+    // Narrow toolbars keep the reassurance, drop the clock.
+    is SaveState.Saved -> if (compact) {
+        "Saved"
+    } else {
+        "Saved · " + DateTimeFormatter.ofPattern("HH:mm")
+            .withZone(zone)
+            .format(Instant.ofEpochMilli(saveState.atMs))
+    }
 }
 
 /** Quiet live counts: "1,240 words · 7,893 characters". */
-internal fun countsText(words: Int, characters: Int): String {
+internal fun countsText(
+    words: Int,
+    characters: Int,
+    compact: Boolean = false,
+): String {
     val format = NumberFormat.getIntegerInstance()
     val wordPart = "${format.format(words)} ${if (words == 1) "word" else "words"}"
+    if (compact) return wordPart
     val charPart = "${format.format(characters)} " +
         if (characters == 1) "character" else "characters"
     return "$wordPart · $charPart"

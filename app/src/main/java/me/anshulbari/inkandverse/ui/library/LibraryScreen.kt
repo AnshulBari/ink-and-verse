@@ -428,14 +428,18 @@ private fun LibraryTopBar(
             text = "Library",
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.weight(1f),
+            maxLines = 1,
         )
         TextButton(onClick = onSortFilter) {
             Text(
-                if (activeFilterCount == 0) {
-                    "Sort & filter"
-                } else {
-                    "Filter · $activeFilterCount"
+                when {
+                    activeFilterCount > 0 -> "Filter · $activeFilterCount"
+                    // Narrow windows / large fonts: the full label
+                    // squeezes the title and the other actions.
+                    adaptiveLayout.compactChrome -> "Filter"
+                    else -> "Sort & filter"
                 },
+                maxLines = 1,
             )
         }
         TextButton(onClick = onToggleViewMode) {
@@ -524,7 +528,7 @@ private fun LibraryGrid(
     )
     val (pinned, rest) = LibraryLogic.splitPinned(state.writings)
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 160.dp),
+        columns = GridCells.Adaptive(minSize = adaptiveLayout.libraryGridMinCell),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             horizontal = adaptiveLayout.pageMargin,

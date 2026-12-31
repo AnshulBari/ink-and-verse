@@ -85,4 +85,16 @@ class MarkdownLiteTest {
         assertEquals("1,240 words · 7,893 characters", countsText(1240, 7893))
         assertEquals("0 words · 0 characters", countsText(0, 0))
     }
+
+    @Test
+    fun `compact chrome shortens save indicator and counts`() {
+        val zone = ZoneId.of("Asia/Calcutta")
+        val at = LocalDateTime.of(2026, 12, 23, 21, 43)
+            .atZone(zone).toInstant().toEpochMilli()
+        assertEquals(
+            "Saved",
+            saveIndicatorText(SaveState.Saved(at), zone, compact = true),
+        )
+        assertEquals("1,240 words", countsText(1240, 7893, compact = true))
+    }
 }

@@ -216,8 +216,10 @@ private fun ArchiveHeader(
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
             )
-            Spacer(Modifier.size(Spacing.xs))
-            Text("Lines")
+            if (!adaptiveLayout.compactChrome) {
+                Spacer(Modifier.size(Spacing.xs))
+                Text("Lines", maxLines = 1)
+            }
         }
         TextButton(
             onClick = onFilters,
@@ -252,6 +254,9 @@ private fun LinesHeader(onBack: () -> Unit) {
         Text(
             text = "Lines I Want to Remember",
             style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.weight(1f),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

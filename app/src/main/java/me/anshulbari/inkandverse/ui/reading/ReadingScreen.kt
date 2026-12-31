@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +25,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -259,26 +263,61 @@ private fun ReadingTopBar(
                 },
             )
         }
-        TextButton(
-            onClick = onRememberLine,
-            modifier = Modifier.semantics {
-                contentDescription =
-                    "Remember a line from this piece"
-            },
-        ) { Text("Lines") }
+        if (adaptiveLayout.compactChrome) {
+            // Back + type + favourite + Lines + Aa + Theme + Edit
+            // does not fit a narrow window or a large font scale;
+            // the two sheet actions move into overflow.
+            var overflowOpen by remember { mutableStateOf(false) }
+            Box {
+                IconButton(onClick = { overflowOpen = true }) {
+                    Icon(
+                        Icons.Filled.MoreVert,
+                        contentDescription = "More reading actions",
+                    )
+                }
+                DropdownMenu(
+                    expanded = overflowOpen,
+                    onDismissRequest = { overflowOpen = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("Remember a line") },
+                        onClick = {
+                            overflowOpen = false
+                            onRememberLine()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Reading theme") },
+                        onClick = {
+                            overflowOpen = false
+                            onTheme()
+                        },
+                    )
+                }
+            }
+        } else {
+            TextButton(
+                onClick = onRememberLine,
+                modifier = Modifier.semantics {
+                    contentDescription =
+                        "Remember a line from this piece"
+                },
+            ) { Text("Lines", maxLines = 1) }
+            TextButton(
+                onClick = onTheme,
+                modifier = Modifier.semantics {
+                    contentDescription =
+                        "Reading theme, for this reading only"
+                },
+            ) { Text("Theme", maxLines = 1) }
+        }
         TextButton(
             onClick = onTypography,
             modifier = Modifier.semantics {
                 contentDescription = "Typography"
             },
-        ) { Text("Aa") }
-        TextButton(
-            onClick = onTheme,
-            modifier = Modifier.semantics {
-                contentDescription = "Reading theme, for this reading only"
-            },
-        ) { Text("Theme") }
-        TextButton(onClick = onEdit) { Text("Edit") }
+        ) { Text("Aa", maxLines = 1) }
+        TextButton(onClick = onEdit) { Text("Edit", maxLines = 1) }
     }
 }
 
@@ -302,13 +341,27 @@ private fun ReadingBody(state: ReadingUiState, onEdit: () -> Unit) {
         color = MaterialTheme.colorScheme.onBackground,
     )
 
+    // Centred, width-capped column: on wide windows the measure
+    // stays book-like instead of stretching across the screen.
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .widthIn(max = adaptiveLayout.textMaxWidth)
+            .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             // Wider margins than the editor's, per the spec.
-            .padding(horizontal = adaptiveLayout.pageMargin + Spacing.sm)
-            .padding(top = Spacing.xxxl, bottom = Spacing.xxxl),
+            .padding(horizontal = adaptiveLayout.readingMargin)
+            .padding(
+                top = if (adaptiveLayout.compactHeight) {
+                    Spacing.xl
+                } else {
+                    Spacing.xxxl
+                },
+                bottom = Spacing.xxxl,
+            ),
     ) {
         Text(
             text = state.displayTitle,
@@ -380,6 +433,7 @@ private fun ReadingBody(state: ReadingUiState, onEdit: () -> Unit) {
                 }
             }
         }
+    }
     }
 }
 
