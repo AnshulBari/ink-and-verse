@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -114,12 +115,19 @@ fun ThemeGallery(
             }
             if (onResetToDefault != null && selectedTheme.id != LiteraryThemes.default.id) {
                 TextButton(onClick = onResetToDefault) {
-                    Text("Reset to default")
+                    Text(
+                        if (adaptiveLayout.compactChrome) {
+                            "Reset"
+                        } else {
+                            "Reset to default"
+                        },
+                        maxLines = 1,
+                    )
                 }
             }
         }
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = GridCells.Adaptive(minSize = adaptiveLayout.themeGridMinCell),
             contentPadding = PaddingValues(
                 start = Spacing.lg,
                 end = Spacing.lg,
@@ -292,8 +300,8 @@ private fun ThemePreview(
                     enabled = !isSelected,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(Spacing.minTouchTarget)
-                        .padding(bottom = Spacing.lg),
+                        .padding(bottom = Spacing.lg)
+                        .heightIn(min = Spacing.minTouchTarget),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = theme.accent,
                         contentColor = theme.onAccent,

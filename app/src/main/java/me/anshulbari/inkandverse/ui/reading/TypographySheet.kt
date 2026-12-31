@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.reading
 
+import me.anshulbari.inkandverse.ui.adaptive.AdaptiveSheetColumn
+
 import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
 
 import androidx.compose.foundation.layout.Arrangement
@@ -45,11 +47,7 @@ fun TypographySheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = adaptiveLayout.pageMargin)
-                .padding(bottom = Spacing.xl),
+        AdaptiveSheetColumn(
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {

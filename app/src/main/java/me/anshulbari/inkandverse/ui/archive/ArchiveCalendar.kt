@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -78,6 +79,18 @@ internal fun ArchiveCalendar(
             .padding(horizontal = adaptiveLayout.pageMargin),
     ) {
         item {
+          // Cap and centre the month grid: square cells balloon on
+          // wide windows, and in landscape the grid should not push
+          // the selected day's pieces off the short screen.
+          Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.TopCenter,
+          ) {
+          Column(
+            modifier = Modifier
+                .widthIn(max = adaptiveLayout.calendarMaxWidth)
+                .fillMaxWidth(),
+          ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -176,6 +189,8 @@ internal fun ArchiveCalendar(
                 }
             }
             Spacer(Modifier.height(Spacing.lg))
+          }
+          }
         }
 
         val selected = state.selectedDay

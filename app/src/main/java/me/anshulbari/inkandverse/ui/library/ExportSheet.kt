@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.library
 
+import me.anshulbari.inkandverse.ui.adaptive.AdaptiveSheetColumn
+
 import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
 
 import android.net.Uri
@@ -96,11 +98,7 @@ internal fun ExportSheet(
     ) { uri -> if (uri != null) saveTo(uri) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = adaptiveLayout.pageMargin)
-                .padding(bottom = Spacing.xl),
+        AdaptiveSheetColumn(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Text(

@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.editor
 
+import me.anshulbari.inkandverse.ui.adaptive.AdaptiveSheetColumn
+
 import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
 
 import androidx.compose.foundation.layout.Arrangement
@@ -59,12 +61,7 @@ fun MetadataSheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = adaptiveLayout.pageMargin)
-                .padding(bottom = Spacing.xl),
+        AdaptiveSheetColumn(
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             Text("Metadata", style = MaterialTheme.typography.headlineSmall)
@@ -94,7 +91,7 @@ fun MetadataSheet(
                                 index = index,
                                 count = WritingStatus.entries.size,
                             ),
-                        ) { Text(status.label) }
+                        ) { Text(status.label, maxLines = 1) }
                     }
                 }
             }

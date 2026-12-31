@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.library
 
+import me.anshulbari.inkandverse.ui.adaptive.AdaptiveSheetColumn
+
 import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
 
 import androidx.compose.foundation.clickable
@@ -54,12 +56,7 @@ internal fun SortFilterSheet(
 ) {
     val filters = state.filters
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = adaptiveLayout.pageMargin)
-                .padding(bottom = Spacing.xl),
+        AdaptiveSheetColumn(
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -280,11 +277,7 @@ internal fun WritingActionsSheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = adaptiveLayout.pageMargin)
-                .padding(bottom = Spacing.xl),
+        AdaptiveSheetColumn(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Text(
@@ -318,12 +311,7 @@ internal fun MoveToCollectionSheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = adaptiveLayout.pageMargin)
-                .padding(bottom = Spacing.xl),
+        AdaptiveSheetColumn(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Text(
@@ -411,11 +399,7 @@ internal fun CollectionActionsSheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = adaptiveLayout.pageMargin)
-                .padding(bottom = Spacing.xl),
+        AdaptiveSheetColumn(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Text(

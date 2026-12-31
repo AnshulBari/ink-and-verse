@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.fragments
 
+import me.anshulbari.inkandverse.ui.adaptive.AdaptiveSheetColumn
+
 import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
 
 import androidx.compose.foundation.clickable
@@ -56,11 +58,7 @@ fun FragmentEditSheet(
     var tags by remember(fragment.id) { mutableStateOf(initialTags) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = adaptiveLayout.pageMargin)
-                .padding(bottom = Spacing.xl),
+        AdaptiveSheetColumn(
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             Text("Fragment", style = MaterialTheme.typography.headlineSmall)
@@ -100,11 +98,7 @@ fun FragmentTagSheet(
     var tags by remember(fragment.id) { mutableStateOf(initialTags) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = adaptiveLayout.pageMargin)
-                .padding(bottom = Spacing.xl),
+        AdaptiveSheetColumn(
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
             Text("Tags", style = MaterialTheme.typography.headlineSmall)
@@ -139,11 +133,7 @@ fun FragmentActionsSheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = adaptiveLayout.pageMargin)
-                .padding(bottom = Spacing.xl),
+        AdaptiveSheetColumn(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Text(

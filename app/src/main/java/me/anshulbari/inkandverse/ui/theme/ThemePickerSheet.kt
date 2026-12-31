@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.theme
 
+import me.anshulbari.inkandverse.ui.adaptive.AdaptiveSheetColumn
+
 import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
 
 import androidx.compose.foundation.background
@@ -53,12 +55,7 @@ fun ThemePickerSheet(
     require(level != ThemeLevel.APP) { "App theme uses the gallery" }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = adaptiveLayout.pageMargin)
-                .padding(bottom = Spacing.xl),
+        AdaptiveSheetColumn(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Text(level.title, style = MaterialTheme.typography.headlineSmall)

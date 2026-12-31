@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.home
 
+import me.anshulbari.inkandverse.ui.adaptive.AdaptiveSheetColumn
+
 import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
 
 import androidx.compose.foundation.clickable
@@ -52,11 +54,7 @@ fun TypePickerSheet(
     var customName by remember { mutableStateOf(selectedCustomName ?: "") }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = adaptiveLayout.pageMargin)
-                .padding(bottom = Spacing.xl),
+        AdaptiveSheetColumn(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Text(title, style = MaterialTheme.typography.headlineSmall)
