@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.archive
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -194,7 +196,7 @@ private fun ArchiveHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.pageMargin)
+            .padding(horizontal = adaptiveLayout.pageMargin)
             .padding(top = Spacing.lg, bottom = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -263,7 +265,7 @@ private fun ActiveArchiveFilters(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.pageMargin, vertical = Spacing.sm),
+            .padding(horizontal = adaptiveLayout.pageMargin, vertical = Spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         state.filters.type?.let { type ->
@@ -318,7 +320,7 @@ private fun TimelineList(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = Spacing.pageMargin),
+            .padding(horizontal = adaptiveLayout.pageMargin),
     ) {
         state.months.forEach { month ->
             item(key = "month-${month.month}") {
@@ -445,7 +447,7 @@ private fun RememberedLinesList(
         lines.isEmpty() -> Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(horizontal = Spacing.pageMargin, vertical = Spacing.xl),
+                .padding(horizontal = adaptiveLayout.pageMargin, vertical = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(
@@ -462,7 +464,7 @@ private fun RememberedLinesList(
         else -> LazyColumn(
             modifier = modifier
                 .fillMaxSize()
-                .padding(horizontal = Spacing.pageMargin),
+                .padding(horizontal = adaptiveLayout.pageMargin),
         ) {
             items(lines, key = { it.line.id }) { saved ->
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -531,7 +533,7 @@ internal fun ArchiveEmpty(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = Spacing.pageMargin, vertical = Spacing.xl),
+            .padding(horizontal = adaptiveLayout.pageMargin, vertical = Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         Text(
@@ -556,7 +558,7 @@ private fun ArchiveMessage(message: String) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(
-            horizontal = Spacing.pageMargin,
+            horizontal = adaptiveLayout.pageMargin,
             vertical = Spacing.xl,
         ),
     )

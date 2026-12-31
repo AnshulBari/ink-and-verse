@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.fragments
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,7 +59,7 @@ fun FragmentEditSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.pageMargin)
+                .padding(horizontal = adaptiveLayout.pageMargin)
                 .padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
@@ -101,7 +103,7 @@ fun FragmentTagSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.pageMargin)
+                .padding(horizontal = adaptiveLayout.pageMargin)
                 .padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
@@ -140,7 +142,7 @@ fun FragmentActionsSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.pageMargin)
+                .padding(horizontal = adaptiveLayout.pageMargin)
                 .padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {

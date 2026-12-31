@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.theme
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -99,7 +101,7 @@ fun ThemeGallery(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.pageMargin, vertical = Spacing.lg),
+                .padding(horizontal = adaptiveLayout.pageMargin, vertical = Spacing.lg),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -237,7 +239,7 @@ private fun ThemePreview(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = Spacing.pageMargin),
+                    .padding(horizontal = adaptiveLayout.pageMargin),
             ) {
                 Row(
                     modifier = Modifier

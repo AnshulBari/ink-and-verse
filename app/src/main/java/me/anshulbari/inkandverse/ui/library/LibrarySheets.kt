@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.library
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -56,7 +58,7 @@ internal fun SortFilterSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.pageMargin)
+                .padding(horizontal = adaptiveLayout.pageMargin)
                 .padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
@@ -281,7 +283,7 @@ internal fun WritingActionsSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.pageMargin)
+                .padding(horizontal = adaptiveLayout.pageMargin)
                 .padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
@@ -320,7 +322,7 @@ internal fun MoveToCollectionSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.pageMargin)
+                .padding(horizontal = adaptiveLayout.pageMargin)
                 .padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
@@ -412,7 +414,7 @@ internal fun CollectionActionsSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.pageMargin)
+                .padding(horizontal = adaptiveLayout.pageMargin)
                 .padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {

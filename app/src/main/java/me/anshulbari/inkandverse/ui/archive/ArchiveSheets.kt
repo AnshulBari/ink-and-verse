@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.archive
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -62,7 +64,7 @@ internal fun ArchiveFilterSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.pageMargin)
+                .padding(horizontal = adaptiveLayout.pageMargin)
                 .padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
@@ -168,7 +170,7 @@ fun RememberLineSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.pageMargin)
+                .padding(horizontal = adaptiveLayout.pageMargin)
                 .padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {

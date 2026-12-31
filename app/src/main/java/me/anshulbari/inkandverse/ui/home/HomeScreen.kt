@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.home
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,8 +99,8 @@ fun HomeScreen(
             .fillMaxSize()
             .padding(innerPadding),
         contentPadding = PaddingValues(
-            start = Spacing.pageMargin,
-            end = Spacing.pageMargin,
+            start = adaptiveLayout.pageMargin,
+            end = adaptiveLayout.pageMargin,
             top = Spacing.lg,
             bottom = Spacing.xl,
         ),

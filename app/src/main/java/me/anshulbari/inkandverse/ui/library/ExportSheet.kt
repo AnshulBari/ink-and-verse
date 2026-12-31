@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.library
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -97,7 +99,7 @@ internal fun ExportSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.pageMargin)
+                .padding(horizontal = adaptiveLayout.pageMargin)
                 .padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {

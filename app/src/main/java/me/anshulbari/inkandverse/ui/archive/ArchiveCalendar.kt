@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.archive
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -73,7 +75,7 @@ internal fun ArchiveCalendar(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = Spacing.pageMargin),
+            .padding(horizontal = adaptiveLayout.pageMargin),
     ) {
         item {
             Row(
@@ -332,7 +334,7 @@ internal fun OnThisDayList(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = Spacing.pageMargin),
+            .padding(horizontal = adaptiveLayout.pageMargin),
     ) {
         item {
             Text(

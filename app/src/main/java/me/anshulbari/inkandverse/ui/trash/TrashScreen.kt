@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.trash
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -81,7 +83,7 @@ fun TrashScreen(
             state.trashed.isEmpty() -> Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = Spacing.pageMargin),
+                    .padding(horizontal = adaptiveLayout.pageMargin),
             ) {
                 Spacer(Modifier.height(Spacing.xxl))
                 Text(
@@ -95,8 +97,8 @@ fun TrashScreen(
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    start = Spacing.pageMargin,
-                    end = Spacing.pageMargin,
+                    start = adaptiveLayout.pageMargin,
+                    end = adaptiveLayout.pageMargin,
                     top = Spacing.lg,
                     bottom = Spacing.xxl,
                 ),

@@ -12,6 +12,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import me.anshulbari.inkandverse.ui.adaptive.LocalAdaptiveLayout
+import me.anshulbari.inkandverse.ui.adaptive.rememberAdaptiveLayout
 
 /**
  * The active literary theme, for surfaces Material 3 has no slot for
@@ -43,6 +45,7 @@ fun InkVerseTheme(
     val effectiveReduceMotion = reduceMotion ?: LocalReduceMotion.current
     val animated = theme.animated(effectiveReduceMotion)
     CompositionLocalProvider(
+        LocalAdaptiveLayout provides rememberAdaptiveLayout(),
         LocalLiteraryTheme provides animated,
         LocalReduceMotion provides effectiveReduceMotion,
     ) {

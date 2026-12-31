@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.search
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -182,7 +184,7 @@ private fun RecentSearches(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(
-                horizontal = Spacing.pageMargin,
+                horizontal = adaptiveLayout.pageMargin,
                 vertical = Spacing.xl,
             ),
         )
@@ -191,7 +193,7 @@ private fun RecentSearches(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = Spacing.pageMargin),
+            .padding(horizontal = adaptiveLayout.pageMargin),
     ) {
         item {
             Row(
@@ -231,7 +233,7 @@ private fun SearchEmpty(
 ) {
     Column(
         modifier = Modifier.padding(
-            horizontal = Spacing.pageMargin,
+            horizontal = adaptiveLayout.pageMargin,
             vertical = Spacing.xl,
         ),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
@@ -267,7 +269,7 @@ private fun SearchResultsList(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = Spacing.pageMargin),
+            .padding(horizontal = adaptiveLayout.pageMargin),
     ) {
         if (results.writings.isNotEmpty()) {
             item { SectionHeader("Writings") }

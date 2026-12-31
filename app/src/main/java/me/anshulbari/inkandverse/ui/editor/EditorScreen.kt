@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.editor
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -334,13 +336,13 @@ private fun EditorScreenContent(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(
-                        horizontal = Spacing.pageMargin,
+                        horizontal = adaptiveLayout.pageMargin,
                         vertical = Spacing.xl,
                     ),
                 )
                 state.notFound -> Column(
                     modifier = Modifier.padding(
-                        horizontal = Spacing.pageMargin,
+                        horizontal = adaptiveLayout.pageMargin,
                         vertical = Spacing.xl,
                     ),
                     verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -360,7 +362,7 @@ private fun EditorScreenContent(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = Spacing.pageMargin),
+                                .padding(horizontal = adaptiveLayout.pageMargin),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
@@ -463,7 +465,7 @@ private fun EditorFields(state: EditorUiState, viewModel: EditorViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = Spacing.pageMargin),
+            .padding(horizontal = adaptiveLayout.pageMargin),
     ) {
         BasicTextField(
             value = state.title,
@@ -557,7 +559,7 @@ private fun EditorBottomBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.pageMargin),
+                .padding(horizontal = adaptiveLayout.pageMargin),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(
@@ -594,7 +596,7 @@ private fun EditorBottomBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.pageMargin, vertical = Spacing.xs),
+                .padding(horizontal = adaptiveLayout.pageMargin, vertical = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (state.editorPreferences.showWordCount) {

@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.fragments
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -103,13 +105,13 @@ fun FragmentsScreen(
                 text = "Fragments",
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(
-                    horizontal = Spacing.pageMargin,
+                    horizontal = adaptiveLayout.pageMargin,
                     vertical = Spacing.lg,
                 ),
             )
             QuickCapture(
                 onCapture = viewModel::capture,
-                modifier = Modifier.padding(horizontal = Spacing.pageMargin),
+                modifier = Modifier.padding(horizontal = adaptiveLayout.pageMargin),
             )
             Box(modifier = Modifier.weight(1f)) {
                 if (!state.isLoading && state.fragments.isEmpty()) {
@@ -120,7 +122,7 @@ fun FragmentsScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(
-                            horizontal = Spacing.pageMargin,
+                            horizontal = adaptiveLayout.pageMargin,
                             vertical = Spacing.xl,
                         ),
                     )
@@ -128,7 +130,7 @@ fun FragmentsScreen(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = Spacing.pageMargin),
+                            .padding(horizontal = adaptiveLayout.pageMargin),
                         verticalArrangement = Arrangement.spacedBy(Spacing.md),
                         contentPadding = androidx.compose.foundation.layout
                             .PaddingValues(vertical = Spacing.lg),

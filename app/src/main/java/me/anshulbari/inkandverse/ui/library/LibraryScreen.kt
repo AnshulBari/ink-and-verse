@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.library
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -183,7 +185,7 @@ fun LibraryScreen(
                     )
                     Column(
                         modifier = Modifier.padding(
-                            horizontal = Spacing.pageMargin,
+                            horizontal = adaptiveLayout.pageMargin,
                             vertical = Spacing.xl,
                         ),
                         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
@@ -414,7 +416,7 @@ private fun LibraryTopBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.pageMargin, vertical = Spacing.sm),
+            .padding(horizontal = adaptiveLayout.pageMargin, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -456,7 +458,7 @@ private fun LibraryList(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
-            horizontal = Spacing.pageMargin,
+            horizontal = adaptiveLayout.pageMargin,
             vertical = Spacing.md,
         ),
     ) {
@@ -520,7 +522,7 @@ private fun LibraryGrid(
         columns = GridCells.Adaptive(minSize = 160.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
-            horizontal = Spacing.pageMargin,
+            horizontal = adaptiveLayout.pageMargin,
             vertical = Spacing.md,
         ),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -580,7 +582,7 @@ private fun CategoryRow(
     onSelect: (LibraryCategory) -> Unit,
 ) {
     LazyRow(
-        contentPadding = PaddingValues(horizontal = Spacing.pageMargin),
+        contentPadding = PaddingValues(horizontal = adaptiveLayout.pageMargin),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         items(LibraryCategory.entries, key = { it.name }) { category ->
@@ -613,7 +615,7 @@ private fun CollectionsRow(
 ) {
     LazyRow(
         contentPadding = PaddingValues(
-            horizontal = Spacing.pageMargin,
+            horizontal = adaptiveLayout.pageMargin,
             vertical = Spacing.md,
         ),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -691,7 +693,7 @@ private fun ActiveFilterChips(
     val filters = state.filters
     if (filters.isEmpty) return
     LazyRow(
-        contentPadding = PaddingValues(horizontal = Spacing.pageMargin),
+        contentPadding = PaddingValues(horizontal = adaptiveLayout.pageMargin),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {

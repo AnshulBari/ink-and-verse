@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.reading
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -119,7 +121,7 @@ fun ReadingScreen(
                     state.isLoading -> ReadingMessage("Opening…")
                     state.notFound -> Column(
                         modifier = Modifier.padding(
-                            horizontal = Spacing.pageMargin,
+                            horizontal = adaptiveLayout.pageMargin,
                             vertical = Spacing.xxl,
                         ),
                         verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -305,7 +307,7 @@ private fun ReadingBody(state: ReadingUiState, onEdit: () -> Unit) {
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             // Wider margins than the editor's, per the spec.
-            .padding(horizontal = Spacing.pageMargin + Spacing.sm)
+            .padding(horizontal = adaptiveLayout.pageMargin + Spacing.sm)
             .padding(top = Spacing.xxxl, bottom = Spacing.xxxl),
     ) {
         Text(
@@ -460,7 +462,7 @@ private fun ReadingMessage(message: String) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(
-            horizontal = Spacing.pageMargin,
+            horizontal = adaptiveLayout.pageMargin,
             vertical = Spacing.xxl,
         ),
     )

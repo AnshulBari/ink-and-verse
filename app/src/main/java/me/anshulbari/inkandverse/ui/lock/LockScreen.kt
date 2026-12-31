@@ -1,5 +1,7 @@
 package me.anshulbari.inkandverse.ui.lock
 
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -32,7 +34,7 @@ fun LockScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = Spacing.pageMargin),
+            .padding(horizontal = adaptiveLayout.pageMargin),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
