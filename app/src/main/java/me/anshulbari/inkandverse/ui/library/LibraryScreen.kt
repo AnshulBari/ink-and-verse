@@ -184,11 +184,16 @@ fun LibraryScreen(
                             ?.collection?.name,
                     )
                     Column(
-                        modifier = Modifier.padding(
-                            horizontal = adaptiveLayout.pageMargin,
-                            vertical = Spacing.xl,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(
+                                horizontal = adaptiveLayout.pageMargin,
+                                vertical = Spacing.xl,
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(
+                            Spacing.lg,
+                            Alignment.CenterVertically,
                         ),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
                     ) {
                         Text(
                             text = empty.message,

@@ -31,6 +31,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import me.anshulbari.inkandverse.data.AppContainer
+import me.anshulbari.inkandverse.ui.adaptive.AdaptiveContent
+import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
 import me.anshulbari.inkandverse.ui.archive.ArchiveScreen
 import me.anshulbari.inkandverse.ui.editor.EditorScreen
 import me.anshulbari.inkandverse.ui.fragments.FragmentsScreen
@@ -97,17 +99,28 @@ fun InkVerseNavHost(
                             icon = {
                                 Icon(destination.icon, contentDescription = destination.label)
                             },
-                            label = { Text(destination.label) },
+                            // Landscape phones need the vertical room
+                            // for writing, not for tab labels.
+                            label = if (adaptiveLayout.compactHeight) {
+                                null
+                            } else {
+                                { Text(destination.label) }
+                            },
+                            alwaysShowLabel = !adaptiveLayout.compactHeight,
                         )
                     }
                 }
             }
         },
     ) { innerPadding ->
+        // Wide windows (landscape, foldables, tablets) get a centred
+        // column instead of edge-to-edge stretched rows; phones are
+        // narrower than the cap, so nothing changes there.
+        AdaptiveContent(modifier = Modifier.padding(innerPadding)) {
         NavHost(
             navController = navController,
             startDestination = Routes.HOME,
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier.fillMaxSize(),
         ) {
             composable(Routes.HOME) {
                 HomeScreen(
@@ -285,6 +298,7 @@ fun InkVerseNavHost(
                     },
                 )
             }
+        }
         }
     }
 }

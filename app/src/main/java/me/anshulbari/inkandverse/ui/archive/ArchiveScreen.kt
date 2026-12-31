@@ -448,7 +448,10 @@ private fun RememberedLinesList(
             modifier = modifier
                 .fillMaxSize()
                 .padding(horizontal = adaptiveLayout.pageMargin, vertical = Spacing.xl),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(
+                Spacing.md,
+                Alignment.CenterVertically,
+            ),
         ) {
             Text(
                 text = "No lines saved yet.",
@@ -534,7 +537,10 @@ internal fun ArchiveEmpty(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = adaptiveLayout.pageMargin, vertical = Spacing.xl),
-        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(
+            Spacing.md,
+            Alignment.CenterVertically,
+        ),
     ) {
         Text(
             text = ArchiveLogic.emptyMessage(

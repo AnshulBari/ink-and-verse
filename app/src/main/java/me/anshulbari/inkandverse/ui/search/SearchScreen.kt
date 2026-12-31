@@ -4,6 +4,9 @@ import me.anshulbari.inkandverse.ui.adaptive.adaptiveLayout
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -178,16 +181,23 @@ private fun RecentSearches(
     onClear: () -> Unit,
 ) {
     if (recents.isEmpty()) {
-        Text(
-            text = "Search every piece, fragment, tag, and collection — " +
-                "plain words, all matched, case and accents ignored.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(
-                horizontal = adaptiveLayout.pageMargin,
-                vertical = Spacing.xl,
-            ),
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    horizontal = adaptiveLayout.pageMargin,
+                    vertical = Spacing.xl,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "Search every piece, fragment, tag, and " +
+                    "collection — plain words, all matched, case and " +
+                    "accents ignored.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         return
     }
     LazyColumn(
@@ -225,6 +235,7 @@ private fun RecentSearches(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SearchEmpty(
     query: String,
@@ -232,11 +243,16 @@ private fun SearchEmpty(
     onNewFragment: () -> Unit,
 ) {
     Column(
-        modifier = Modifier.padding(
-            horizontal = adaptiveLayout.pageMargin,
-            vertical = Spacing.xl,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(
+                horizontal = adaptiveLayout.pageMargin,
+                vertical = Spacing.xl,
+            ),
+        verticalArrangement = Arrangement.spacedBy(
+            Spacing.lg,
+            Alignment.CenterVertically,
         ),
-        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
         Text(
             text = SearchLogic.emptyMessage(query),
@@ -248,7 +264,12 @@ private fun SearchEmpty(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        // FlowRow: the two actions wrap instead of squeezing on
+        // narrow screens or at large font scales.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
             Button(onClick = onNewWriting) { Text("New Writing") }
             OutlinedButton(onClick = onNewFragment) { Text("New Fragment") }
         }

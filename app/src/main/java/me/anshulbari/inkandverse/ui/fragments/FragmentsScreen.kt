@@ -24,6 +24,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -115,17 +116,24 @@ fun FragmentsScreen(
             )
             Box(modifier = Modifier.weight(1f)) {
                 if (!state.isLoading && state.fragments.isEmpty()) {
-                    Text(
-                        text = "No fragments yet. A single line, a " +
-                            "metaphor, a title looking for its piece — " +
-                            "catch it above before it goes.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(
-                            horizontal = adaptiveLayout.pageMargin,
-                            vertical = Spacing.xl,
-                        ),
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(
+                                horizontal = adaptiveLayout.pageMargin,
+                                vertical = Spacing.xl,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = "No fragments yet. A single line, a " +
+                                "metaphor, a title looking for its piece — " +
+                                "catch it above before it goes.",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
                 } else {
                     LazyColumn(
                         modifier = Modifier

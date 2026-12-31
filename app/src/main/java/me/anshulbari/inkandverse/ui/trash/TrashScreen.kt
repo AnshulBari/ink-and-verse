@@ -83,9 +83,12 @@ fun TrashScreen(
             state.trashed.isEmpty() -> Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = adaptiveLayout.pageMargin),
+                    .padding(
+                        horizontal = adaptiveLayout.pageMargin,
+                        vertical = Spacing.xl,
+                    ),
+                verticalArrangement = Arrangement.Center,
             ) {
-                Spacer(Modifier.height(Spacing.xxl))
                 Text(
                     "Nothing here. Pieces you move to the trash wait " +
                         "here for 30 days before they are removed, " +
