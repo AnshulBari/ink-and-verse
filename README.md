@@ -57,7 +57,8 @@ assigned per piece of writing, and thoughtful archival features.
 
 ## Status
 
-**v1.0.0**, built incrementally over 12 days (19–30 December 2026; see
+**v1.0.1** (responsive-layout pass after first on-device testing;
+built incrementally over 12 days, 19–30 December 2026; see
 [`docs/DEVELOPMENT_PLAN.md`](docs/DEVELOPMENT_PLAN.md)). Requirements are in
 [`docs/PRD.md`](docs/PRD.md), the screen-by-screen specification in
 [`docs/UI_UX_SPEC.md`](docs/UI_UX_SPEC.md), and the on-device checks in

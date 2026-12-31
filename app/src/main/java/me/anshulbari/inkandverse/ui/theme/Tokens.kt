@@ -19,8 +19,8 @@ object Spacing {
     val xxl = 32.dp
     val xxxl = 48.dp
 
-    /** Horizontal page margin for reading and editor surfaces. */
-    val pageMargin = 24.dp
+    // Horizontal page margins are width-aware; see
+    // ui/adaptive/AdaptiveLayout.kt.
 
     /** Minimum touch target, per the accessibility spec. */
     val minTouchTarget = 48.dp
